@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reporte de Orden - Vista del Cliente</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --blue: #2563eb;
+      --blue-bg: #dbeafe;
+      --green: #16a34a;
+      --green-bg: #dcfce7;
+      --amber: #d97706;
+      --amber-bg: #fef3c7;
+      --purple: #7c3aed;
+      --purple-bg: #ede9fe;
+      --red: #dc2626;
+      --red-bg: #fee2e2;
+      --slate: #1e293b;
+      --radius: 16px;
+      --shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px 12px 44px;
+      line-height: 1.45;
+    }
+    .hidden { display: none !important; }
+    .wrap {
+      max-width: 820px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+    .hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+    }
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+    .brand-logo {
+      width: 48px;
+      height: 48px;
+      object-fit: contain;
+      border-radius: 10px;
+      background: #fff;
+      border: 1px solid var(--border);
+      padding: 3px;
+      flex-shrink: 0;
+    }
+    h1 {
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: var(--text);
+    }
+    h2 {
+      font-size: 1.04rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+    .sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+    .status-tag {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      background: var(--blue-bg);
+      color: var(--blue);
+      white-space: nowrap;
+    }
+    .status-tag.st-LISTO, .status-tag.st-ENTREGADO {
+      background: var(--green-bg);
+      color: var(--green);
+    }
+    .status-tag.st-ESPERA_REPUESTOS {
+      background: var(--purple-bg);
+      color: var(--purple);
+    }
+    .status-tag.st-PAUSADO {
+      background: var(--amber-bg);
+      color: var(--amber);
+    }
+    .veh-banner {
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      border-left: 6px solid var(--blue);
+      border-radius: 14px;
+      padding: 13px 15px;
+      margin-bottom: 12px;
+    }
+    .veh-title {
+      font-size: 1.2rem;
+      font-weight: 900;
+      color: var(--text);
+    }
+    .veh-specs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 18px;
+      margin-top: 9px;
+      padding-top: 9px;
+      border-top: 1px solid #e2e8f0;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+    .veh-specs span strong {
+      color: var(--text-muted);
+      font-size: 0.82rem;
+    }
+    .info-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 0.88rem;
+    }
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 11px;
+      margin-top: 8px;
+    }
+    .photo-card {
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      background: #f8fafc;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+    .photo-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--blue);
+    }
+    .photo-card img {
+      width: 100%;
+      height: 138px;
+      object-fit: cover;
+      display: block;
+    }
+    .photo-cap {
+      padding: 6px 8px;
+    }
+    .photo-stage {
+      display: inline-block;
+      font-size: 0.65rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--blue-bg);
+      color: var(--blue);
+    }
+    .photo-desc {
+      font-size: 0.76rem;
+      color: var(--text);
+      font-weight: 600;
+      margin-top: 4px;
+      word-break: break-word;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    th, td {
+      padding: 8px 6px;
+      border-bottom: 1px solid #e2e8f0;
+      text-align: left;
+    }
+    th {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .badge-item {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+    .b-srv { background: var(--green-bg); color: var(--green); }
+    .b-rep { background: var(--amber-bg); color: var(--amber); }
+    .totals-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--green-bg);
+      border: 1px solid rgba(22, 163, 74, 0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.92rem;
+    }
+    .chk-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 7px;
+      margin-top: 6px;
+    }
+    .chk-item {
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 0.83rem;
+    }
+    .chk-item.ok {
+      background: #f0fdf4;
+      border-color: #86efac;
+    }
+    .chk-item.no {
+      background: #f8fafc;
+      opacity: 0.85;
+    }
+    .chk-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+    }
+    .chk-note {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+    .marca-row {
+      padding: 7px 9px;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      margin-top: 6px;
+      font-size: 0.84rem;
+      background: #f8fafc;
+    }
+    .muted {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+    .cfg-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .input-field {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.9rem;
+      background: #fff;
+      color: var(--text);
+    }
+    .btn {
+      border: none;
+      padding: 10px 15px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+      background: var(--blue);
+      color: #fff;
+    }
+    .lb-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.94);
+      display: flex;
+      flex-direction: column;
+      z-index: 80;
+      color: #fff;
+    }
+    .lb-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 13px 16px;
+      background: rgba(0, 0, 0, 0.45);
+      font-weight: 800;
+    }
+    .lb-close {
+      background: #fff;
+      color: var(--red);
+      border: 1px solid var(--red);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .lb-body {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 12px;
+    }
+    .lb-body img {
+      max-width: 100%;
+      max-height: 80vh;
+      object-fit: contain;
+      border-radius: 10px;
+    }
+    .lb-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      border: none;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      font-size: 1.5rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .lb-prev { left: 10px; }
+    .lb-next { right: 10px; }
+    .lb-bot {
+      padding: 12px 16px;
+      background: rgba(0, 0, 0, 0.55);
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap" id="report-root">
+    <div class="card" style="text-align:center; padding:28px;">
+      <p class="muted" id="loading-msg">Cargando información de la orden...</p>
+    </div>
+  </div>
+
+  <div class="lb-backdrop hidden" id="lb-modal">
+    <div class="lb-top">
+      <span id="lb-counter">1 / 1</span>
+      <button type="button" class="lb-close" onclick="cerrarLightbox()">&#10005;</button>
+    </div>
+    <div class="lb-body">
+      <button type="button" class="lb-nav lb-prev" onclick="navegarLightbox(-1)">&#8249;</button>
+      <img id="lb-img" src="" alt="Foto ampliada" />
+      <button type="button" class="lb-nav lb-next" onclick="navegarLightbox(1)">&#8250;</button>
+    </div>
+    <div class="lb-bot" id="lb-desc"></div>
+  </div>
+
+  <script>
+    const CONFIG_VISOR = {
+      SUPABASE_URL: "",
+      SUPABASE_ANON_KEY: "",
+      TALLER_ID: "TALLER_DEFAULT"
+    };
+
+    const CHECKLIST_ITEMS = [
+      "Caucho de repuesto",
+      "Gato hidráulico / mecánico",
+      "Llave de rueda / cruz",
+      "Batería en buen estado",
+      "Luces delanteras y altas",
+      "Luces traseras y stop",
+      "Direccionales y emergencia",
+      "Retrovisores laterales",
+      "Retrovisor interno",
+      "Radio / pantalla multimedia",
+      "Aire acondicionado / calefacción",
+      "Tapicería y asientos",
+      "Alfombras / piso interior",
+      "Parabrisas y vidrios",
+      "Plumillas limpiaparabrisas",
+      "Documentos del vehículo",
+      "Llave de encendido / control",
+      "Triángulo / extintor / herramientas"
+    ];
+
+    const ESTADOS_LABEL = {
+      RECEPCION: "En Recepción",
+      EN_PROCESO: "En Progreso",
+      PAUSADO: "En Pausa",
+      ESPERA_REPUESTOS: "Espera Repuestos",
+      LISTO: "Terminado",
+      ENTREGADO: "Terminado (Entregado)"
+    };
+
+    const TIPOS_MARCA = {
+      abolladura: "Abolladura",
+      rayadura: "Rayadura",
+      defecto: "Defecto"
+    };
+
+    let fotosVisor = [];
+    let indiceFotoVisor = 0;
+
+    function esc(v) {
+      return String(v ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function obtenerParametrosURL() {
+      const p = new URLSearchParams(window.location.search || "");
+      const ot = (p.get("ot") || p.get("portal_ot") || p.get("id_ot") || "").trim().toUpperCase();
+      const supaUrl = (p.get("supa_url") || p.get("url") || CONFIG_VISOR.SUPABASE_URL || localStorage.getItem("visor_supa_url") || "").trim().replace(/\/+$/, "");
+      const supaKey = (p.get("supa_key") || p.get("key") || CONFIG_VISOR.SUPABASE_ANON_KEY || localStorage.getItem("visor_supa_key") || "").trim();
+      const tallerId = (p.get("taller_id") || p.get("taller") || CONFIG_VISOR.TALLER_ID || localStorage.getItem("visor_supa_taller_id") || "TALLER_DEFAULT").trim() || "TALLER_DEFAULT";
+      return { ot, supaUrl, supaKey, tallerId };
+    }
+
+    function formatearFechaHora(val) {
+      if (!val) return "-";
+      const raw = String(val).trim();
+      const m = raw.match(/^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2})/);
+      if (m) return `${m[1]} ${m[2]}`;
+      const d = new Date(raw);
+      if (!isNaN(d.getTime())) {
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+      }
+      return raw;
+    }
+
+    function formatearCombustible(val) {
+      if (!val) return "-";
+      const s = String(val).trim();
+      if (["Reserva", "1/4", "1/2", "3/4", "Lleno"].includes(s)) return s;
+      const d = new Date(s);
+      if (!isNaN(d.getTime())) {
+        const mes = d.getMonth() + 1;
+        const dia = d.getDate();
+        if (dia === 1 && mes === 4) return "1/4";
+        if (dia === 1 && mes === 2) return "1/2";
+        if (dia === 1 && mes === 3) return "3/4";
+        if (mes === 4 && dia === 3) return "3/4";
+      }
+      return s;
+    }
+
+    function parsearInspeccion(rawVal) {
+      const txt = String(rawVal || "");
+      const sep = "||JSON_INSPECCION||";
+      const idx = txt.indexOf(sep);
+      if (idx !== -1) {
+        try {
+          const parsed = JSON.parse(txt.slice(idx + sep.length).trim());
+          return {
+            checklist: Array.isArray(parsed.checklist) ? parsed.checklist : [],
+            marcas: Array.isArray(parsed.marcas) ? parsed.marcas : []
+          };
+        } catch (e) {}
+      }
+      const checklist = txt.split(",").map(s => s.trim()).filter(Boolean).map(p => {
+        const m = p.match(/^([^(]+?)(?:\s*\(([^)]+)\))?$/);
+        return { nombre: m ? m[1].trim() : p, nota: m && m[2] ? m[2].trim() : "" };
+      });
+      return { checklist, marcas: [] };
+    }
+
+    function renderConfigForm(ot, supaUrl, supaKey, tallerId, errorMsg = "") {
+      document.getElementById("report-root").innerHTML = `
+        <div class="card">
+          <h2>Configurar Conexión del Visor</h2>
+          <p class="muted" style="margin-bottom:10px;">Ingresa los datos de Supabase para consultar la orden <strong>${esc(ot || "-")}</strong> en modo de solo lectura.</p>
+          ${errorMsg ? `<p style="color:var(--red); font-weight:700; margin-bottom:10px;">${esc(errorMsg)}</p>` : ""}
+          <form class="cfg-box" onsubmit="guardarConfigVisorLocal(event)">
+            <input type="url" id="cfg-v-url" class="input-field" placeholder="https://xxxxxxxxxxxx.supabase.co" value="${esc(supaUrl)}" required />
+            <input type="text" id="cfg-v-key" class="input-field" placeholder="Publishable / Anon Key de Supabase" value="${esc(supaKey)}" required />
+            <input type="text" id="cfg-v-tid" class="input-field" placeholder="ID de Taller (taller_id)" value="${esc(tallerId)}" required />
+            <button type="submit" class="btn">Guardar y Cargar Orden</button>
+          </form>
+        </div>
+      `;
+    }
+
+    function guardarConfigVisorLocal(e) {
+      e.preventDefault();
+      localStorage.setItem("visor_supa_url", document.getElementById("cfg-v-url").value.trim().replace(/\/+$/, ""));
+      localStorage.setItem("visor_supa_key", document.getElementById("cfg-v-key").value.trim());
+      localStorage.setItem("visor_supa_taller_id", document.getElementById("cfg-v-tid").value.trim() || "TALLER_DEFAULT");
+      cargarReporte();
+    }
+
+    async function supaGet(base, key, path) {
+      const res = await fetch(`${base}/rest/v1/${path}`, {
+        headers: {
+          "apikey": key,
+          "Authorization": `Bearer ${key}`,
+          "Content-Type": "application/json"
+        }
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return await res.json();
+    }
+
+    async function cargarReporte() {
+      const { ot: idOT, supaUrl, supaKey, tallerId } = obtenerParametrosURL();
+      if (!idOT) {
+        document.getElementById("report-root").innerHTML = `
+          <div class="card" style="text-align:center;">
+            <h2>Enlace de orden incompleto</h2>
+            <p class="muted" style="margin-top:6px;">Falta el parámetro de la orden en el enlace (ejemplo: <code>?ot=OT-12345</code>).</p>
+          </div>
+        `;
+        return;
+      }
+
+      if (!supaUrl || !supaKey) {
+        renderConfigForm(idOT, supaUrl, supaKey, tallerId);
+        return;
+      }
+
+      const tidEnc = encodeURIComponent(tallerId);
+      const otEnc = encodeURIComponent(idOT);
+
+      try {
+        const [ots, tareas, fotos, vehs, cfgs] = await Promise.all([
+          supaGet(supaUrl, supaKey, `ordenes_trabajo?taller_id=eq.${tidEnc}&id_ot=eq.${otEnc}`).catch(() => []),
+          supaGet(supaUrl, supaKey, `tareas_repuestos?taller_id=eq.${tidEnc}&id_ot=eq.${otEnc}`).catch(() => []),
+          supaGet(supaUrl, supaKey, `fotos_ot?taller_id=eq.${tidEnc}&id_ot=eq.${otEnc}`).catch(() => []),
+          supaGet(supaUrl, supaKey, `vehiculos?taller_id=eq.${tidEnc}`).catch(() => []),
+          supaGet(supaUrl, supaKey, `configuracion?taller_id=eq.${tidEnc}`).catch(() => [])
+        ]);
+
+        const cfgMap = {};
+        if (Array.isArray(cfgs)) {
+          cfgs.forEach(r => { if (r && r.clave) cfgMap[String(r.clave).trim()] = r.valor; });
+        }
+
+        let orden = Array.isArray(ots) && ots.length ? ots[0] : null;
+        let tareasLista = Array.isArray(tareas) ? tareas : [];
+        let fotosLista = Array.isArray(fotos) ? fotos : [];
+        let veh = Array.isArray(vehs) && orden
+          ? (vehs.find(v => String(v.id_vehiculo) === String(orden.id_vehiculo)) || vehs.find(v => String(v.placa || "").toUpperCase() === String(orden.placa || "").toUpperCase()) || {})
+          : {};
+
+        const repRaw = cfgMap[`reporte_ot_${idOT}`];
+        if (repRaw) {
+          try {
+            const rep = JSON.parse(repRaw);
+            if (!orden && rep.id_ot) orden = rep;
+            if ((!veh || !veh.marca) && rep.vehiculo) veh = { ...veh, ...rep.vehiculo };
+            if (!tareasLista.length && Array.isArray(rep.tareas)) tareasLista = rep.tareas;
+            if (!fotosLista.length && Array.isArray(rep.fotos)) fotosLista = rep.fotos;
+          } catch (e) {}
+        }
+
+        if (!orden || !orden.id_ot) {
+          document.getElementById("report-root").innerHTML = `
+            <div class="card" style="text-align:center;">
+              <h2>Orden no encontrada</h2>
+              <p class="muted" style="margin-top:6px;">No se encontró información disponible para la orden <strong>${esc(idOT)}</strong>.</p>
+            </div>
+          `;
+          return;
+        }
+
+        const nombreTaller = cfgMap.nombre_taller || "Taller Automotriz";
+        const rifTaller = cfgMap.rif_taller || "";
+        const telTaller = cfgMap.telefono_taller || "";
+        const datosTaller = cfgMap.datos_taller || "";
+        const logoTaller = cfgMap.logo_taller || "";
+        const tasaBs = Number(cfgMap.tasa_bs || 0);
+
+        const fmtBs = (usd) => tasaBs > 0
+          ? ` <span style="color:var(--text-muted); font-size:0.82em; font-weight:700;">(Bs. ${(Number(usd || 0) * tasaBs).toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })})</span>`
+          : "";
+
+        const total = Number(orden.presupuesto_total || 0);
+        const abonado = Number(orden.abonado || 0);
+        const resta = Math.max(0, total - abonado);
+        const estadoCod = String(orden.estado || "RECEPCION");
+        const estadoTexto = ESTADOS_LABEL[estadoCod] || estadoCod;
+        const vehDesc = `${veh.marca || ""} ${veh.modelo || ""} ${veh.anio || ""}`.trim() || "Vehículo";
+
+        fotosVisor = fotosLista.map(f => ({
+          url: f.url_full || f.url_thumb || "",
+          etapa: f.etapa || "RECEPCION",
+          desc: f.descripcion || ""
+        })).filter(f => f.url);
+
+        const fotosHTML = fotosVisor.length
+          ? `<div class="photo-grid">
+              ${fotosVisor.map((f, idx) => `
+                <div class="photo-card" onclick="abrirLightbox(${idx})">
+                  <img src="${esc(f.url)}" alt="Foto ${idx + 1}" loading="lazy" />
+                  <div class="photo-cap">
+                    <span class="photo-stage">${esc(f.etapa)}</span>
+                    ${f.desc ? `<div class="photo-desc">${esc(f.desc)}</div>` : ""}
+                  </div>
+                </div>
+              `).join("")}
+            </div>`
+          : `<p class="muted">No hay fotos registradas en esta orden.</p>`;
+
+        const tareasHTML = tareasLista.length
+          ? `<table>
+              <thead><tr><th>Tipo</th><th>Descripción</th><th>Cant.</th><th>Subtotal</th></tr></thead>
+              <tbody>
+                ${tareasLista.map(t => {
+                  const cant = Number(t.cantidad || 1);
+                  const sub = cant * Number(t.precio_venta || 0);
+                  const esRep = String(t.tipo || "").toUpperCase() === "REPUESTO";
+                  return `<tr>
+                    <td><span class="badge-item ${esRep ? 'b-rep' : 'b-srv'}">${esRep ? 'Repuesto' : 'Servicio'}</span></td>
+                    <td><strong>${esc(t.descripcion)}</strong></td>
+                    <td>${cant}</td>
+                    <td><strong>$${sub.toFixed(2)}</strong></td>
+                  </tr>`;
+                }).join("")}
+              </tbody>
+            </table>`
+          : `<p class="muted">Sin servicios ni repuestos registrados aún.</p>`;
+
+        const insp = parsearInspeccion(orden.checklist_recepcion);
+        const marcados = new Map(insp.checklist.map(c => [String(c.nombre || "").toLowerCase(), c.nota || ""]));
+        const chkHTML = CHECKLIST_ITEMS.map(item => {
+          const ok = marcados.has(item.toLowerCase());
+          const nota = ok ? marcados.get(item.toLowerCase()) : "";
+          return `<div class="chk-item ${ok ? 'ok' : 'no'}">
+            <div class="chk-top"><span>${ok ? '&#10003;' : '&#9675;'} ${esc(item)}</span><span class="badge-item ${ok ? 'b-srv' : ''}" style="${ok ? '' : 'background:#e2e8f0;color:#475569;'}">${ok ? 'PRESENTE' : 'NO'}</span></div>
+            ${nota ? `<div class="chk-note">Nota: ${esc(nota)}</div>` : ""}
+          </div>`;
+        }).join("");
+
+        const marcasHTML = insp.marcas.length
+          ? insp.marcas.map((m, i) => `
+              <div class="marca-row">
+                <strong>#${m.numero || (i + 1)} (${esc(TIPOS_MARCA[m.tipo] || "Defecto")}):</strong> ${esc(m.descripcion || "Sin descripción adicional")}
+              </div>
+            `).join("")
+          : `<p class="muted" style="margin-top:4px;">Sin marcas de carrocería registradas al ingreso.</p>`;
+
+        document.title = `${esc(orden.placa || idOT)} - ${esc(nombreTaller)}`;
+        document.getElementById("report-root").innerHTML = `
+          <div class="card">
+            <div class="hdr">
+              <div class="brand-row">
+                ${logoTaller ? `<img src="${esc(logoTaller)}" alt="Logo" class="brand-logo" />` : ""}
+                <div>
+                  <h1>${esc(nombreTaller)}</h1>
+                  <div class="sub">${rifTaller ? "RIF: " + esc(rifTaller) + " &bull; " : ""}${telTaller ? "Tel: " + esc(telTaller) + " &bull; " : ""}Reporte de Orden (Solo Lectura)</div>
+                  ${datosTaller ? `<div class="sub">${esc(datosTaller)}</div>` : ""}
+                </div>
+              </div>
+              <span class="status-tag st-${esc(estadoCod)}">${esc(estadoTexto)}</span>
+            </div>
+
+            <div class="veh-banner">
+              <div class="veh-title">${esc(vehDesc)} ${veh.color ? "&bull; <span style='color:var(--blue);'>" + esc(veh.color) + "</span>" : ""}</div>
+              <div class="veh-specs">
+                <span><strong>Orden:</strong> ${esc(orden.id_ot)}</span>
+                <span><strong>Placa:</strong> ${esc(orden.placa || "-")}</span>
+                <span><strong>Ingreso:</strong> ${esc(formatearFechaHora(orden.fecha_ingreso))}</span>
+                <span><strong>Km:</strong> ${esc(orden.kilometraje || "-")}</span>
+                <span><strong>Combustible:</strong> ${esc(formatearCombustible(orden.nivel_combustible))}</span>
+              </div>
+            </div>
+
+            <div style="font-size:0.9rem; margin-bottom:8px;"><strong>Cliente:</strong> ${esc(orden.cliente_nombre || "Cliente")}</div>
+            <div class="info-box">
+              <div><strong>Motivo de ingreso:</strong> ${esc(orden.motivo_ingreso || "-")}</div>
+              ${orden.diagnostico_mecanico ? `<div style="margin-top:6px;"><strong>Diagnóstico técnico:</strong> ${esc(orden.diagnostico_mecanico)}</div>` : ""}
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Fotos del Vehículo (${fotosVisor.length})</h2>
+            ${fotosHTML}
+          </div>
+
+          <div class="card">
+            <h2>Servicios, Repuestos y Montos</h2>
+            ${tareasHTML}
+            <div class="totals-box">
+              <div><strong>Presupuesto Total:</strong> $${total.toFixed(2)}${fmtBs(total)}</div>
+              <div><strong>Abonado:</strong> $${abonado.toFixed(2)}${fmtBs(abonado)}</div>
+              <div style="font-size:1rem;"><strong>Saldo Pendiente:</strong> <strong>$${resta.toFixed(2)}${fmtBs(resta)}</strong></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Inventario de Ingreso y Carrocería</h2>
+            <div class="chk-grid">${chkHTML}</div>
+            <div style="margin-top:12px;">
+              <strong style="font-size:0.88rem;">Observaciones de Carrocería:</strong>
+              ${marcasHTML}
+            </div>
+          </div>
+        `;
+      } catch (err) {
+        renderConfigForm(idOT, supaUrl, supaKey, tallerId, "No se pudo consultar Supabase: " + err.message);
+      }
+    }
+
+    function abrirLightbox(idx) {
+      if (!fotosVisor.length) return;
+      indiceFotoVisor = idx;
+      actualizarLightbox();
+      document.getElementById("lb-modal").classList.remove("hidden");
+    }
+
+    function actualizarLightbox() {
+      const f = fotosVisor[indiceFotoVisor];
+      if (!f) return;
+      document.getElementById("lb-counter").textContent = `${indiceFotoVisor + 1} / ${fotosVisor.length}`;
+      document.getElementById("lb-img").src = f.url;
+      document.getElementById("lb-desc").textContent = `${f.etapa}${f.desc ? " - " + f.desc : ""}`;
+    }
+
+    function navegarLightbox(dir) {
+      if (fotosVisor.length > 1) {
+        indiceFotoVisor = (indiceFotoVisor + dir + fotosVisor.length) % fotosVisor.length;
+        actualizarLightbox();
+      }
+    }
+
+    function cerrarLightbox() {
+      document.getElementById("lb-modal").classList.add("hidden");
+      document.getElementById("lb-img").src = "";
+    }
+
+    cargarReporte();
+  </script>
+</body>
+</html>

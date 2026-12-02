@@ -275,31 +275,6 @@
       font-size: 0.86rem;
       color: var(--text-muted);
     }
-    .cfg-box {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin-top: 10px;
-    }
-    .input-field {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1.5px solid var(--border);
-      border-radius: 10px;
-      font-size: 0.9rem;
-      background: #fff;
-      color: var(--text);
-    }
-    .btn {
-      border: none;
-      padding: 10px 15px;
-      border-radius: 10px;
-      font-weight: 800;
-      font-size: 0.88rem;
-      cursor: pointer;
-      background: var(--blue);
-      color: #fff;
-    }
     .lb-backdrop {
       position: fixed;
       inset: 0;
@@ -441,9 +416,9 @@
     function obtenerParametrosURL() {
       const p = new URLSearchParams(window.location.search || "");
       const ot = (p.get("ot") || p.get("portal_ot") || p.get("id_ot") || "").trim().toUpperCase();
-      const supaUrl = (p.get("supa_url") || p.get("url") || CONFIG_VISOR.SUPABASE_URL || localStorage.getItem("visor_supa_url") || "").trim().replace(/\/+$/, "");
-      const supaKey = (p.get("supa_key") || p.get("key") || CONFIG_VISOR.SUPABASE_ANON_KEY || localStorage.getItem("visor_supa_key") || "").trim();
-      const tallerId = (p.get("taller_id") || p.get("taller") || CONFIG_VISOR.TALLER_ID || localStorage.getItem("visor_supa_taller_id") || "TALLER_DEFAULT").trim() || "TALLER_DEFAULT";
+      const supaUrl = (p.get("supa_url") || p.get("url") || CONFIG_VISOR.SUPABASE_URL || "").trim().replace(/\/+$/, "");
+      const supaKey = (p.get("supa_key") || p.get("key") || CONFIG_VISOR.SUPABASE_ANON_KEY || "").trim();
+      const tallerId = (p.get("taller_id") || p.get("taller") || CONFIG_VISOR.TALLER_ID || "TALLER_DEFAULT").trim() || "TALLER_DEFAULT";
       return { ot, supaUrl, supaKey, tallerId };
     }
 
@@ -495,28 +470,13 @@
       return { checklist, marcas: [] };
     }
 
-    function renderConfigForm(ot, supaUrl, supaKey, tallerId, errorMsg = "") {
+    function mostrarAvisoCliente(titulo, detalle) {
       document.getElementById("report-root").innerHTML = `
-        <div class="card">
-          <h2>Configurar Conexión del Visor</h2>
-          <p class="muted" style="margin-bottom:10px;">Ingresa los datos de Supabase para consultar la orden <strong>${esc(ot || "-")}</strong> en modo de solo lectura.</p>
-          ${errorMsg ? `<p style="color:var(--red); font-weight:700; margin-bottom:10px;">${esc(errorMsg)}</p>` : ""}
-          <form class="cfg-box" onsubmit="guardarConfigVisorLocal(event)">
-            <input type="url" id="cfg-v-url" class="input-field" placeholder="https://xxxxxxxxxxxx.supabase.co" value="${esc(supaUrl)}" required />
-            <input type="text" id="cfg-v-key" class="input-field" placeholder="Publishable / Anon Key de Supabase" value="${esc(supaKey)}" required />
-            <input type="text" id="cfg-v-tid" class="input-field" placeholder="ID de Taller (taller_id)" value="${esc(tallerId)}" required />
-            <button type="submit" class="btn">Guardar y Cargar Orden</button>
-          </form>
+        <div class="card" style="text-align:center; padding:26px;">
+          <h2 style="margin-bottom:8px;">${esc(titulo)}</h2>
+          <p class="muted">${esc(detalle)}</p>
         </div>
       `;
-    }
-
-    function guardarConfigVisorLocal(e) {
-      e.preventDefault();
-      localStorage.setItem("visor_supa_url", document.getElementById("cfg-v-url").value.trim().replace(/\/+$/, ""));
-      localStorage.setItem("visor_supa_key", document.getElementById("cfg-v-key").value.trim());
-      localStorage.setItem("visor_supa_taller_id", document.getElementById("cfg-v-tid").value.trim() || "TALLER_DEFAULT");
-      cargarReporte();
     }
 
     async function supaGet(base, key, path) {
@@ -534,17 +494,12 @@
     async function cargarReporte() {
       const { ot: idOT, supaUrl, supaKey, tallerId } = obtenerParametrosURL();
       if (!idOT) {
-        document.getElementById("report-root").innerHTML = `
-          <div class="card" style="text-align:center;">
-            <h2>Enlace de orden incompleto</h2>
-            <p class="muted" style="margin-top:6px;">Falta el parámetro de la orden en el enlace (ejemplo: <code>?ot=OT-12345</code>).</p>
-          </div>
-        `;
+        mostrarAvisoCliente("Enlace no válido", "Falta el número de orden en el enlace. Solicita un nuevo enlace al taller.");
         return;
       }
 
       if (!supaUrl || !supaKey) {
-        renderConfigForm(idOT, supaUrl, supaKey, tallerId);
+        mostrarAvisoCliente("Orden no disponible por este enlace", "Este enlace está incompleto para consultar la orden. Por favor solicita el enlace actualizado al taller.");
         return;
       }
 
@@ -584,12 +539,7 @@
         }
 
         if (!orden || !orden.id_ot) {
-          document.getElementById("report-root").innerHTML = `
-            <div class="card" style="text-align:center;">
-              <h2>Orden no encontrada</h2>
-              <p class="muted" style="margin-top:6px;">No se encontró información disponible para la orden <strong>${esc(idOT)}</strong>.</p>
-            </div>
-          `;
+          mostrarAvisoCliente("Orden no encontrada", `No se encontró información disponible para la orden ${idOT}.`);
           return;
         }
 
@@ -727,7 +677,7 @@
           </div>
         `;
       } catch (err) {
-        renderConfigForm(idOT, supaUrl, supaKey, tallerId, "No se pudo consultar Supabase: " + err.message);
+        mostrarAvisoCliente("No se pudo cargar el reporte", "Intenta abrir el enlace nuevamente en unos momentos.");
       }
     }
 

@@ -49,11 +49,11 @@
   </div>
 
   <div class="lb" id="lb">
-    <div class="lb-top"><span id="lb-cnt">1 / 1</span><button class="lb-close" onclick="closeLb()">✕</button></div>
+    <div class="lb-top"><span id="lb-cnt">1 / 1</span><button class="lb-close" onclick="closeLb()">&#10005;</button></div>
     <div class="lb-body">
-      <button class="lb-btn lb-prev" onclick="navLb(-1)">‹</button>
+      <button class="lb-btn lb-prev" onclick="navLb(-1)">&#8249;</button>
       <img id="lb-img" src="" alt="Foto ampliada" />
-      <button class="lb-btn lb-next" onclick="navLb(1)">›</button>
+      <button class="lb-btn lb-next" onclick="navLb(1)">&#8250;</button>
     </div>
     <div class="lb-bot" id="lb-txt"></div>
   </div>
@@ -63,7 +63,7 @@
     const DEFAULT_SUPA_KEY = "sb_publishable_Y0F-LF1kso_ZVRr7whbXPw_mYgRAolP";
 
     function esc(s) {
-      return String(s ?? "").replace(/&/g, "&").replace(/</g, "<").replace(/>/g, ">").replace(/"/g, """);
+      return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
 
     let FOTOS = [], cur = 0;
@@ -72,31 +72,40 @@
     function navLb(d){ if(FOTOS.length>1){ cur=(cur+d+FOTOS.length)%FOTOS.length; showLb(); } }
     function closeLb(){ document.getElementById("lb").classList.remove("open"); }
 
+    async function getJsonSafe(url, headers) {
+      try {
+        const r = await fetch(url, { headers });
+        return r.ok ? await r.json() : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
     async function cargarReporte() {
       const app = document.getElementById("app");
-      const params = new URLSearchParams(window.location.search || "");
-      const idOT = String(params.get("portal_ot") || params.get("ot") || "").trim().toUpperCase();
-      const tallerId = String(params.get("taller_id") || params.get("taller") || "TALLER_DEFAULT").trim();
-      const supaUrl = String(params.get("supa_url") || DEFAULT_SUPA_URL).trim().replace(/\/+$/, "");
-      const supaKey = String(params.get("supa_key") || DEFAULT_SUPA_KEY).trim();
-
-      if (!idOT) {
-        app.innerHTML = `<div class="card"><div class="err">Enlace incompleto: falta el identificador de orden (portal_ot).</div></div>`;
-        return;
-      }
-
-      const headers = { "apikey": supaKey, "Authorization": `Bearer ${supaKey}` };
-      const tidEnc = encodeURIComponent(tallerId);
-      const idEnc = encodeURIComponent(idOT);
-      const repClaveEnc = encodeURIComponent(`reporte_ot_${idOT}`);
-
       try {
+        const params = new URLSearchParams(window.location.search || "");
+        const idOT = String(params.get("portal_ot") || params.get("ot") || "").trim().toUpperCase();
+        const tallerId = String(params.get("taller_id") || params.get("taller") || "TALLER_DEFAULT").trim();
+        const supaUrl = String(params.get("supa_url") || DEFAULT_SUPA_URL).trim().replace(/\/+$/, "");
+        const supaKey = String(params.get("supa_key") || DEFAULT_SUPA_KEY).trim();
+
+        if (!idOT) {
+          app.innerHTML = `<div class="card"><div class="err">Enlace incompleto: falta el identificador de orden (portal_ot).</div></div>`;
+          return;
+        }
+
+        const headers = { "apikey": supaKey, "Authorization": `Bearer ${supaKey}` };
+        const tidEnc = encodeURIComponent(tallerId);
+        const idEnc = encodeURIComponent(idOT);
+        const repClaveEnc = encodeURIComponent(`reporte_ot_${idOT}`);
+
         const [ots, tareas, media, vehs, cfgs] = await Promise.all([
-          fetch(`${supaUrl}/rest/v1/ordenes_trabajo?taller_id=eq.${tidEnc}&id_ot=eq.${idEnc}`, { headers }).then(r => r.ok ? r.json() : []),
-          fetch(`${supaUrl}/rest/v1/tareas_repuestos?taller_id=eq.${tidEnc}&id_ot=eq.${idEnc}`, { headers }).then(r => r.ok ? r.json() : []),
-          fetch(`${supaUrl}/rest/v1/fotos_ot?taller_id=eq.${tidEnc}&id_ot=eq.${idEnc}`, { headers }).then(r => r.ok ? r.json() : []),
-          fetch(`${supaUrl}/rest/v1/vehiculos?taller_id=eq.${tidEnc}`, { headers }).then(r => r.ok ? r.json() : []),
-          fetch(`${supaUrl}/rest/v1/configuracion?taller_id=eq.${tidEnc}&clave=in.(nombre_taller,rif_taller,telefono_taller,datos_taller,tasa_bs,${repClaveEnc})`, { headers }).then(r => r.ok ? r.json() : [])
+          getJsonSafe(`${supaUrl}/rest/v1/ordenes_trabajo?taller_id=eq.${tidEnc}&id_ot=eq.${idEnc}`, headers),
+          getJsonSafe(`${supaUrl}/rest/v1/tareas_repuestos?taller_id=eq.${tidEnc}&id_ot=eq.${idEnc}`, headers),
+          getJsonSafe(`${supaUrl}/rest/v1/fotos_ot?taller_id=eq.${tidEnc}&id_ot=eq.${idEnc}`, headers),
+          getJsonSafe(`${supaUrl}/rest/v1/vehiculos?taller_id=eq.${tidEnc}`, headers),
+          getJsonSafe(`${supaUrl}/rest/v1/configuracion?taller_id=eq.${tidEnc}&clave=in.(nombre_taller,rif_taller,telefono_taller,datos_taller,tasa_bs,${repClaveEnc})`, headers)
         ]);
 
         let ot = Array.isArray(ots) && ots.length ? ots[0] : null;

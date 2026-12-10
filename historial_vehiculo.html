@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Historial de Mantenimiento del Vehículo</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    body { background: #eef2f6; color: #0f172a; padding: 16px 12px 48px; line-height: 1.45; }
+    .wrap { max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    .card { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 16px; padding: 18px; box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06); }
+    .hdr { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; border-bottom: 1px solid #e2e8f0; padding-bottom: 12px; margin-bottom: 12px; }
+    h1 { font-size: 1.25rem; font-weight: 900; color: #0f172a; }
+    h2 { font-size: 1.05rem; font-weight: 800; color: #0f172a; margin-bottom: 10px; }
+    .sub { font-size: 0.82rem; color: #64748b; font-weight: 600; margin-top: 2px; }
+    .veh-box { background: #f8fafc; border: 1.5px solid #cbd5e1; border-left: 5px solid #2563eb; border-radius: 12px; padding: 12px 14px; }
+    .veh-title { font-size: 1.2rem; font-weight: 900; color: #0f172a; }
+    .specs { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 8px; padding-top: 8px; border-top: 1px solid #e2e8f0; font-size: 0.88rem; }
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; }
+    .b-blue { background: #dbeafe; color: #1d4ed8; }
+    .b-ok { background: #dcfce7; color: #15803d; }
+    .b-amber { background: #fef3c7; color: #b45309; }
+    .b-red { background: #fee2e2; color: #b91c1c; }
+    .b-purple { background: #ede9fe; color: #6d28d9; }
+
+    .next-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+    .next-card { border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 12px; background: #f8fafc; display: flex; flex-direction: column; gap: 5px; }
+    .next-card.vencido { border-color: #fca5a5; background: #fef2f2; }
+    .next-card.proximo { border-color: #fcd34d; background: #fffbeb; }
+    .next-card.al-dia { border-color: #86efac; background: #f0fdf4; }
+
+    .hist-item { border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 12px 14px; background: #f8fafc; margin-bottom: 10px; }
+    .hist-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+    .hist-title { font-weight: 800; font-size: 0.96rem; color: #0f172a; }
+    .hist-meta { font-size: 0.82rem; color: #475569; font-weight: 600; margin-bottom: 6px; }
+    .hist-detail { font-size: 0.86rem; color: #1e293b; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 9px; padding: 8px 10px; }
+
+    .photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 10px; }
+    .photo-card { border: 1.5px solid #cbd5e1; border-radius: 12px; overflow: hidden; background: #f8fafc; cursor: pointer; }
+    .photo-card img { width: 100%; height: 135px; object-fit: cover; display: block; }
+    .photo-cap { padding: 7px 9px; font-size: 0.76rem; }
+
+    .btn-print { padding: 8px 14px; border-radius: 10px; background: #1e293b; color: #fff; border: none; font-size: 0.82rem; font-weight: 800; cursor: pointer; }
+    .muted { font-size: 0.86rem; color: #64748b; }
+    .hidden { display: none !important; }
+
+    .lb-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.94); display: flex; flex-direction: column; z-index: 90; color: #fff; }
+    .lb-top { display: flex; justify-content: space-between; align-items: center; padding: 13px 16px; background: rgba(0, 0, 0, 0.45); font-weight: 800; }
+    .btn-x-exit { background: #ffffff; color: #dc2626; border: 1px solid #dc2626; border-radius: 10px; padding: 5px 10px; min-width: 34px; min-height: 34px; font-size: 1.05rem; font-weight: 900; cursor: pointer; }
+    .lb-body { flex: 1; display: flex; align-items: center; justify-content: center; padding: 14px; }
+    .lb-body img { max-width: 100%; max-height: 80vh; object-fit: contain; border-radius: 10px; }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      .no-print { display: none !important; }
+      .card { box-shadow: none; border: 1px solid #94a3b8; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap" id="veh-hist-app">
+    <div class="card"><p class="muted">Cargando historial de mantenimiento del vehículo...</p></div>
+  </div>
+
+  <div class="lb-backdrop hidden" id="vh-lightbox" onclick="cerrarVhLightbox()">
+    <div class="lb-top">
+      <div id="vh-lb-title">Evidencia del Vehículo</div>
+      <button type="button" class="btn-x-exit" onclick="cerrarVhLightbox()">✕</button>
+    </div>
+    <div class="lb-body" onclick="event.stopPropagation()">
+      <img id="vh-lb-img" src="" alt="Foto del vehículo" />
+    </div>
+  </div>
+
+  <script>
+    const SUPA_URL_DEF = "https://qptmgsjtsmpmhshttevq.supabase.co";
+    const SUPA_KEY_DEF = "sb_publishable_Y0F-LF1kso_ZVRr7whbXPw_mYgRAolP";
+
+    function esc(s) {
+      var val = (s === null || s === undefined) ? "" : String(s);
+      return val.replace(/[&<>"']/g, function(c) {
+        if (c === "&") return "&amp;";
+        if (c === "<") return "&lt;";
+        if (c === ">") return "&gt;";
+        if (c === '"') return "&quot;";
+        return "&#39;";
+      });
+    }
+
+    function fmtFechaHora(iso) {
+      if (!iso) return "-";
+      var d = new Date(iso);
+      if (isNaN(d.getTime())) return String(iso);
+      return d.toLocaleString("es-VE", {
+        year: "numeric", month: "2-digit", day: "2-digit",
+        hour: "2-digit", minute: "2-digit", hour12: true
+      });
+    }
+
+    function fmtFechaSolo(iso) {
+      if (!iso) return "-";
+      var d = new Date(iso);
+      if (isNaN(d.getTime())) return String(iso).slice(0, 10);
+      return d.toLocaleDateString("es-VE", { year: "numeric", month: "2-digit", day: "2-digit" });
+    }
+
+    function abrirVhLightbox(url, titulo) {
+      var lb = document.getElementById("vh-lightbox");
+      var img = document.getElementById("vh-lb-img");
+      var tit = document.getElementById("vh-lb-title");
+      if (img) img.src = url;
+      if (tit) tit.textContent = titulo || "Evidencia del Vehículo";
+      if (lb) lb.classList.remove("hidden");
+    }
+
+    function cerrarVhLightbox() {
+      var lb = document.getElementById("vh-lightbox");
+      var img = document.getElementById("vh-lb-img");
+      if (img) img.src = "";
+      if (lb) lb.classList.add("hidden");
+    }
+
+    async function cargarHistorialVehiculo() {
+      var params = new URLSearchParams(window.location.search || "");
+      var tid = String(params.get("taller_id") || "TALLER_DEFAULT").trim();
+      var placaParam = String(params.get("placa") || "").trim().toUpperCase();
+      var vehIdParam = String(params.get("veh") || params.get("id_vehiculo") || "").trim();
+      var appEl = document.getElementById("veh-hist-app");
+
+      if (!placaParam && !vehIdParam) {
+        appEl.innerHTML = `<div class="card"><h2>Vehículo no especificado</h2><p class="muted">Falta la placa o el identificador del vehículo en el enlace.</p></div>`;
+        return;
+      }
+
+      var headers = { "apikey": SUPA_KEY_DEF, "Authorization": "Bearer " + SUPA_KEY_DEF };
+      var encTid = encodeURIComponent(tid);
+
+      var vehRow = null;
+      var ots = [];
+      var tareas = [];
+      var fotos = [];
+      var crmData = { registros: [], recurrencias: [] };
+      var tallerCfg = { nombre: "Taller Automotriz", rif: "", telefono: "", datos: "" };
+
+      try {
+        var [vehRows, otsRows, tarRows, fotRows, cfgRows] = await Promise.all([
+          fetch(`${SUPA_URL_DEF}/rest/v1/vehiculos?taller_id=eq.${encTid}`, { headers }).then(function(r) { return r.ok ? r.json() : []; }).catch(function() { return []; }),
+          fetch(`${SUPA_URL_DEF}/rest/v1/ordenes_trabajo?taller_id=eq.${encTid}`, { headers }).then(function(r) { return r.ok ? r.json() : []; }).catch(function() { return []; }),
+          fetch(`${SUPA_URL_DEF}/rest/v1/tareas_repuestos?taller_id=eq.${encTid}`, { headers }).then(function(r) { return r.ok ? r.json() : []; }).catch(function() { return []; }),
+          fetch(`${SUPA_URL_DEF}/rest/v1/fotos_ot?taller_id=eq.${encTid}`, { headers }).then(function(r) { return r.ok ? r.json() : []; }).catch(function() { return []; }),
+          fetch(`${SUPA_URL_DEF}/rest/v1/configuracion?taller_id=eq.${encTid}&select=clave,valor`, { headers }).then(function(r) { return r.ok ? r.json() : []; }).catch(function() { return []; })
+        ]);
+
+        if (Array.isArray(cfgRows)) {
+          var mapC = {};
+          cfgRows.forEach(function(c) { if (c && c.clave) mapC[String(c.clave).trim()] = c.valor; });
+          tallerCfg = {
+            nombre: mapC.nombre_taller || "Taller Automotriz",
+            rif: mapC.rif_taller || "",
+            telefono: mapC.telefono_taller || "",
+            datos: mapC.datos_taller || ""
+          };
+          if (mapC.crm_vehiculos_v1) {
+            try {
+              var parsedCrm = JSON.parse(mapC.crm_vehiculos_v1);
+              if (parsedCrm && typeof parsedCrm === "object") {
+                crmData = {
+                  registros: Array.isArray(parsedCrm.registros) ? parsedCrm.registros : [],
+                  recurrencias: Array.isArray(parsedCrm.recurrencias) ? parsedCrm.recurrencias : []
+                };
+              }
+            } catch (e) {}
+          }
+        }
+
+        if (Array.isArray(vehRows)) {
+          vehRow = vehRows.find(function(v) {
+            return (vehIdParam && String(v.id_vehiculo) === vehIdParam)
+              || (placaParam && String(v.placa || "").trim().toUpperCase() === placaParam);
+          }) || null;
+        }
+
+        var placaEf = String((vehRow && vehRow.placa) || placaParam || "").trim().toUpperCase();
+        var vehIdEf = String((vehRow && vehRow.id_vehiculo) || vehIdParam || "").trim();
+
+        ots = (Array.isArray(otsRows) ? otsRows : []).filter(function(o) {
+          return (vehIdEf && String(o.id_vehiculo) === vehIdEf)
+            || (placaEf && String(o.placa || "").trim().toUpperCase() === placaEf);
+        }).sort(function(a, b) {
+          return String(b.fecha_ingreso || b.fecha || "").localeCompare(String(a.fecha_ingreso || a.fecha || ""));
+        });
+
+        var otIdsSet = new Set(ots.map(function(o) { return String(o.id_ot); }));
+        tareas = (Array.isArray(tarRows) ? tarRows : []).filter(function(t) { return otIdsSet.has(String(t.id_ot)); });
+        fotos = (Array.isArray(fotRows) ? fotRows : []).filter(function(f) { return otIdsSet.has(String(f.id_ot)); });
+      } catch (e) {}
+
+      var placaTxt = String((vehRow && vehRow.placa) || placaParam || "-").toUpperCase();
+      var vehIdTxt = String((vehRow && vehRow.id_vehiculo) || vehIdParam || "");
+      var tituloVeh = [(vehRow && vehRow.marca) || "", (vehRow && vehRow.modelo) || "", (vehRow && vehRow.anio) || ""].filter(Boolean).join(" ").trim() || placaTxt;
+      var colorVeh = (vehRow && vehRow.color) || (ots[0] && ots[0].color) || "-";
+      var clienteVeh = (vehRow && vehRow.cliente_nombre) || (ots[0] && ots[0].cliente_nombre) || "-";
+      var kmActual = Number((vehRow && (vehRow.km_actual || vehRow.kilometraje)) || (ots[0] && ots[0].kilometraje) || 0);
+
+      // Historial combinado: registros CRM manuales/automáticos + órdenes de trabajo
+      var historialCombinado = [];
+      (crmData.registros || []).forEach(function(r) {
+        var matchPlaca = placaTxt && String(r.placa || "").trim().toUpperCase() === placaTxt;
+        var matchVeh = vehIdTxt && String(r.id_vehiculo || "").trim() === vehIdTxt;
+        if (matchPlaca || matchVeh) {
+          historialCombinado.push({
+            fecha: r.fecha || r.fecha_hora || "",
+            servicio: r.servicio || r.titulo || "Mantenimiento",
+            detalle: r.detalle || r.insumo || r.observacion || "",
+            km: Number(r.kilometraje || r.km || 0),
+            origen: r.origen || "CRM",
+            id_ot: r.id_ot || ""
+          });
+        }
+      });
+
+      ots.forEach(function(o) {
+        var yaEnCrm = historialCombinado.some(function(h) { return h.id_ot && String(h.id_ot) === String(o.id_ot); });
+        if (!yaEnCrm) {
+          var tsOt = tareas.filter(function(t) { return String(t.id_ot) === String(o.id_ot); });
+          var descSrv = tsOt.map(function(t) { return t.descripcion || t.nombre; }).filter(Boolean).join(", ");
+          historialCombinado.push({
+            fecha: o.fecha_ingreso || o.fecha || "",
+            servicio: descSrv || o.motivo_ingreso || "Orden de Trabajo",
+            detalle: [o.motivo_ingreso ? "Motivo: " + o.motivo_ingreso : "", o.diagnostico_mecanico ? "Diagnóstico: " + o.diagnostico_mecanico : ""].filter(Boolean).join(" • "),
+            km: Number(o.kilometraje || 0),
+            origen: "Orden " + o.id_ot,
+            id_ot: o.id_ot
+          });
+        }
+      });
+
+      historialCombinado.sort(function(a, b) { return String(b.fecha || "").localeCompare(String(a.fecha || "")); });
+
+      // Próximos servicios recurrentes del vehículo
+      var recsVeh = (crmData.recurrencias || []).filter(function(rec) {
+        return (vehIdTxt && String(rec.id_vehiculo) === vehIdTxt)
+          || (placaTxt && String(rec.placa || "").trim().toUpperCase() === placaTxt);
+      });
+
+      var proximosHtml = recsVeh.length
+        ? `<div class="next-grid">${recsVeh.map(function(rec) {
+            var cadaKm = Number(rec.cada_km || 0);
+            var cadaMeses = Number(rec.cada_meses || 0);
+            var ultKm = Number(rec.ultimo_km || kmActual || 0);
+            var proxKm = cadaKm > 0 ? (ultKm + cadaKm) : 0;
+            var ultFecha = rec.ultima_fecha || new Date().toISOString();
+            var proxFechaStr = "-";
+            var estadoCls = "al-dia";
+            var estadoBadge = `<span class="badge b-ok">Al día</span>`;
+
+            if (cadaMeses > 0) {
+              var df = new Date(ultFecha);
+              if (!isNaN(df.getTime())) {
+                df.setMonth(df.getMonth() + cadaMeses);
+                proxFechaStr = fmtFechaSolo(df.toISOString());
+                var diasRest = Math.ceil((df.getTime() - Date.now()) / 86400000);
+                if (diasRest < 0) { estadoCls = "vencido"; estadoBadge = `<span class="badge b-red">Vencido por fecha</span>`; }
+                else if (diasRest <= 15) { estadoCls = "proximo"; estadoBadge = `<span class="badge b-amber">Próximo (${diasRest}d)</span>`; }
+              }
+            }
+            if (proxKm > 0 && kmActual > 0) {
+              var diffKm = proxKm - kmActual;
+              if (diffKm <= 0) { estadoCls = "vencido"; estadoBadge = `<span class="badge b-red">Toca ya (${Math.abs(diffKm)} km)</span>`; }
+              else if (diffKm <= 500 && estadoCls !== "vencido") { estadoCls = "proximo"; estadoBadge = `<span class="badge b-amber">Faltan ${diffKm} km</span>`; }
+            }
+
+            return `
+              <div class="next-card ${estadoCls}">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                  <strong>${esc(rec.servicio || "Servicio")}</strong>
+                  ${estadoBadge}
+                </div>
+                ${rec.detalle ? `<div class="sub">${esc(rec.detalle)}</div>` : ""}
+                ${proxKm > 0 ? `<div style="font-size:0.84rem; font-weight:700;">Próximo km: <strong>${proxKm.toLocaleString("es-VE")} km</strong> ${cadaKm > 0 ? `(cada ${cadaKm.toLocaleString("es-VE")} km)` : ""}</div>` : ""}
+                ${cadaMeses > 0 ? `<div style="font-size:0.84rem; font-weight:700;">Próxima fecha: <strong>${esc(proxFechaStr)}</strong> (cada ${cadaMeses} mes(es))</div>` : ""}
+              </div>
+            `;
+          }).join("")}</div>`
+        : `<p class="muted">No hay servicios recurrentes programados para este vehículo.</p>`;
+
+      var histHtml = historialCombinado.length
+        ? historialCombinado.map(function(h) {
+            return `
+              <div class="hist-item">
+                <div class="hist-top">
+                  <span class="hist-title">${esc(h.servicio)}</span>
+                  <span class="badge b-blue">${esc(h.origen || "REGISTRO")}</span>
+                </div>
+                <div class="hist-meta">
+                  Fecha y hora: <strong>${esc(fmtFechaHora(h.fecha))}</strong>
+                  ${h.km > 0 ? ` • Kilometraje: <strong>${h.km.toLocaleString("es-VE")} km</strong>` : ""}
+                </div>
+                ${h.detalle ? `<div class="hist-detail">${esc(h.detalle)}</div>` : ""}
+              </div>
+            `;
+          }).join("")
+        : `<p class="muted">Aún no hay mantenimientos registrados en el historial de este vehículo.</p>`;
+
+      var fotosSoloImg = fotos.filter(function(f) {
+        var u = f.url_full || f.url_thumb || "";
+        return u && !/\.(mp4|webm|mov|m4v)(\?|$)/i.test(u);
+      });
+
+      var fotosHtml = fotosSoloImg.length
+        ? `<div class="photo-grid">${fotosSoloImg.map(function(f, i) {
+            var u = f.url_full || f.url_thumb;
+            var cap = String(f.descripcion || "").replace(/\[VIDEO(?::[^\]]*)?\]/gi, "").trim();
+            return `
+              <div class="photo-card" onclick="abrirVhLightbox(${JSON.stringify(u)}, ${JSON.stringify("Foto " + (i + 1) + (cap ? " • " + cap : ""))})">
+                <img src="${esc(u)}" alt="Foto vehículo ${i + 1}" loading="lazy" />
+                <div class="photo-cap">
+                  <span class="badge b-ok">${esc(f.etapa || "REGISTRO")}</span>
+                  ${f.fecha ? `<div class="sub">${esc(fmtFechaHora(f.fecha))}</div>` : ""}
+                  ${cap ? `<div style="margin-top:3px; font-weight:600;">${esc(cap)}</div>` : ""}
+                </div>
+              </div>
+            `;
+          }).join("")}</div>`
+        : `<p class="muted">No hay fotos registradas para este vehículo.</p>`;
+
+      appEl.innerHTML = `
+        <div class="card">
+          <div class="hdr">
+            <div>
+              <h1>${esc(tallerCfg.nombre)}</h1>
+              <div class="sub">Historial de Mantenimiento y Próximos Servicios del Vehículo</div>
+            </div>
+            <button type="button" class="btn-print no-print" onclick="window.print()">🖨 Imprimir Historial</button>
+          </div>
+
+          <div class="veh-box">
+            <div class="veh-title">${esc(tituloVeh)} • Color: ${esc(colorVeh)}</div>
+            <div class="specs">
+              <span><strong>Placa:</strong> ${esc(placaTxt)}</span>
+              <span><strong>Cliente:</strong> ${esc(clienteVeh)}</span>
+              ${kmActual > 0 ? `<span><strong>Último km:</strong> ${kmActual.toLocaleString("es-VE")} km</span>` : ""}
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>📅 Próximos Servicios Programados</h2>
+          ${proximosHtml}
+        </div>
+
+        <div class="card">
+          <h2>🛠 Historial de Mantenimientos (${historialCombinado.length})</h2>
+          ${histHtml}
+        </div>
+
+        <div class="card">
+          <h2>📷 Fotos del Vehículo (${fotosSoloImg.length})</h2>
+          ${fotosHtml}
+        </div>
+      `;
+    }
+
+    cargarHistorialVehiculo();
+  </script>
+</body>
+</html>

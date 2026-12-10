@@ -28,20 +28,21 @@
     .inv-item { padding: 9px 11px; border-radius: 10px; border: 1px solid #86efac; background: #f0fdf4; font-size: 0.86rem; font-weight: 700; color: #14532d; }
     .inv-item-note { font-size: 0.78rem; font-weight: 600; color: #166534; margin-top: 2px; }
 
-    /* CARROCERÍA HORIZONTAL PARA MÓVIL Y ESCRITORIO */
-    .car-horiz-box { background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 12px; }
-    .car-horiz-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    /* CARROCERÍA SUPERIOR IDÉNTICA A LA ORDEN DE TRABAJO */
+    .car-box { background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 12px; }
+    .car-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
     .car-legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 0.78rem; font-weight: 800; color: #334155; }
     .car-legend span { display: inline-flex; align-items: center; gap: 5px; }
     .dot-lg { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
     .btn-zoom-car { padding: 5px 11px; border-radius: 8px; background: #1e293b; color: #fff; border: none; font-size: 0.78rem; font-weight: 800; cursor: pointer; }
-    .car-horiz-stage { position: relative; width: 100%; aspect-ratio: 5 / 3; max-height: 290px; margin: 0 auto; border-radius: 12px; background: #ffffff; border: 1.5px solid #cbd5e1; overflow: hidden; cursor: pointer; }
-    .car-horiz-stage svg { width: 100%; height: 100%; display: block; }
-    .car-pin-rep { position: absolute; transform: translate(-50%, -50%); width: 22px; height: 22px; border-radius: 999px; color: #fff; font-size: 0.72rem; font-weight: 900; display: flex; align-items: center; justify-content: center; border: 2px solid #ffffff; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.35); pointer-events: none; z-index: 4; }
+    .car-stage { position: relative; width: 100%; max-width: 300px; aspect-ratio: 3 / 5; margin: 0 auto; border-radius: 14px; background: #ffffff; border: 1.5px solid #cbd5e1; padding: 8px; cursor: pointer; }
+    .car-wrap { position: relative; width: 100%; height: 100%; }
+    .car-wrap svg { width: 100%; height: 100%; display: block; }
+    .car-pin-rep { position: absolute; transform: translate(-50%, -50%); width: 24px; height: 24px; border-radius: 999px; color: #fff; font-size: 0.74rem; font-weight: 900; display: flex; align-items: center; justify-content: center; border: 2px solid #ffffff; box-shadow: 0 3px 10px rgba(15, 23, 42, 0.35); pointer-events: none; z-index: 4; }
     .car-pin-rep.abolladura { background: #d97706; }
     .car-pin-rep.rayadura { background: #dc2626; }
     .car-pin-rep.defecto { background: #7c3aed; }
-    .car-marks-summary { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+    .car-marks-summary { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
     .car-mark-line { font-size: 0.84rem; padding: 7px 10px; border-radius: 9px; background: #ffffff; border: 1px solid #e2e8f0; }
 
     .pr-card { border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 12px; background: #f8fafc; margin-bottom: 10px; }
@@ -81,13 +82,14 @@
     .lb-prev { left: 10px; }
     .lb-next { right: 10px; }
     .lb-bottom { padding: 13px 16px; background: rgba(0, 0, 0, 0.55); display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .lb-car-stage { position: relative; width: 100%; max-width: 680px; aspect-ratio: 5 / 3; background: #ffffff; border-radius: 14px; overflow: hidden; border: 2px solid #cbd5e1; }
-    .lb-car-stage svg { width: 100%; height: 100%; display: block; }
-    .lb-car-pin { position: absolute; transform: translate(-50%, -50%); width: 28px; height: 28px; border-radius: 999px; color: #fff; font-size: 0.82rem; font-weight: 900; display: flex; align-items: center; justify-content: center; border: 2px solid #ffffff; box-shadow: 0 3px 10px rgba(0,0,0,0.45); }
+    .lb-car-stage { position: relative; width: 100%; max-width: 340px; aspect-ratio: 3 / 5; background: #ffffff; border-radius: 14px; padding: 10px; border: 2px solid #cbd5e1; }
+    .lb-car-wrap { position: relative; width: 100%; height: 100%; }
+    .lb-car-wrap svg { width: 100%; height: 100%; display: block; }
+    .lb-car-pin { position: absolute; transform: translate(-50%, -50%); width: 26px; height: 26px; border-radius: 999px; color: #fff; font-size: 0.78rem; font-weight: 900; display: flex; align-items: center; justify-content: center; border: 2px solid #ffffff; box-shadow: 0 3px 10px rgba(0,0,0,0.45); }
     .lb-car-pin.abolladura { background: #d97706; }
     .lb-car-pin.rayadura { background: #dc2626; }
     .lb-car-pin.defecto { background: #7c3aed; }
-    .lb-marks-panel { width: 100%; max-width: 680px; background: rgba(30, 41, 59, 0.9); border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 12px; padding: 10px 12px; font-size: 0.84rem; }
+    .lb-marks-panel { width: 100%; max-width: 520px; background: rgba(30, 41, 59, 0.9); border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 12px; padding: 10px 12px; font-size: 0.84rem; }
   </style>
 </head>
 <body>
@@ -178,15 +180,11 @@
       var t = String((m && m.tipo) || "abolladura").toLowerCase();
       if (t !== "abolladura" && t !== "rayadura" && t !== "defecto") t = "abolladura";
       var desc = (m && (m.descripcion || m.detalle || m.nota || m.observacion)) || "";
-      var rawX = Number((m && m.x) !== undefined ? m.x : 50);
-      var rawY = Number((m && m.y) !== undefined ? m.y : 50);
-      var xHoriz = Math.max(4, Math.min(96, 100 - rawY));
-      var yHoriz = Math.max(4, Math.min(96, rawX));
       return {
         numero: (m && m.numero) || (i + 1),
         tipo: t,
-        x: xHoriz,
-        y: yHoriz,
+        x: Math.max(4, Math.min(96, Number((m && m.x) !== undefined ? m.x : 50))),
+        y: Math.max(4, Math.min(96, Number((m && m.y) !== undefined ? m.y : 50))),
         descripcion: String(desc).trim()
       };
     }
@@ -247,43 +245,36 @@
       return { checklist: checklist, marcas: marcas };
     }
 
-    function svgCarroceriaHorizontal() {
-      return `
-        <svg viewBox="0 0 500 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Vista superior horizontal de carrocería">
-          <rect x="0" y="0" width="500" height="300" fill="#f8fafc"/>
-          <g stroke="#e2e8f0" stroke-width="1">
-            <line x1="0" y1="60" x2="500" y2="60"/><line x1="0" y1="120" x2="500" y2="120"/>
-            <line x1="0" y1="180" x2="500" y2="180"/><line x1="0" y1="240" x2="500" y2="240"/>
-            <line x1="100" y1="0" x2="100" y2="300"/><line x1="200" y1="0" x2="200" y2="300"/>
-            <line x1="300" y1="0" x2="300" y2="300"/><line x1="400" y1="0" x2="400" y2="300"/>
-          </g>
-          <text x="16" y="22" font-size="11" font-weight="800" fill="#64748b">LADO IZQUIERDO</text>
-          <text x="16" y="290" font-size="11" font-weight="800" fill="#64748b">LADO DERECHO</text>
-          <text x="435" y="22" font-size="11" font-weight="800" fill="#64748b">FRENTE</text>
-          <text x="40" y="154" font-size="11" font-weight="800" fill="#64748b">ATRÁS</text>
-
-          <rect x="330" y="54" width="54" height="18" rx="6" fill="#1e293b"/>
-          <rect x="330" y="228" width="54" height="18" rx="6" fill="#1e293b"/>
-          <rect x="112" y="54" width="54" height="18" rx="6" fill="#1e293b"/>
-          <rect x="112" y="228" width="54" height="18" rx="6" fill="#1e293b"/>
-
-          <path d="M 68 82
-                   Q 60 150 68 218
-                   L 96 226
-                   L 396 226
-                   Q 432 214 438 150
-                   Q 432 86 396 74
-                   L 96 74 Z"
-                fill="#ffffff" stroke="#1e293b" stroke-width="3.5" stroke-linejoin="round"/>
-
-          <path d="M 332 88 L 386 96 Q 406 150 386 204 L 332 212 Z" fill="#f1f5f9" stroke="#64748b" stroke-width="2"/>
-          <path d="M 294 92 L 330 88 L 330 212 L 294 208 Q 282 150 294 92 Z" fill="#cbd5e1" stroke="#334155" stroke-width="2"/>
-          <rect x="172" y="94" width="120" height="112" rx="14" fill="#e2e8f0" stroke="#334155" stroke-width="2.2"/>
-          <path d="M 134 94 L 170 94 L 170 206 L 134 206 Q 124 150 134 94 Z" fill="#cbd5e1" stroke="#334155" stroke-width="2"/>
-          <line x1="232" y1="74" x2="232" y2="94" stroke="#64748b" stroke-width="1.8"/>
-          <line x1="232" y1="206" x2="232" y2="226" stroke="#64748b" stroke-width="1.8"/>
-        </svg>
-      `;
+    function svgCarroceriaMismaOT() {
+      return `<svg viewBox="0 0 240 400" xmlns="http://www.w3.org/2000/svg" aria-label="Silueta superior de vehículo">
+            <!-- Sombra / contorno exterior del vehículo -->
+            <rect x="34" y="18" width="172" height="364" rx="44" fill="#e2e8f0" stroke="#1e293b" stroke-width="4" />
+            <!-- Capó delantero -->
+            <path d="M46 62 Q120 34 194 62 L188 122 L52 122 Z" fill="#f8fafc" stroke="#334155" stroke-width="2.5" />
+            <!-- Parabrisas delantero -->
+            <path d="M54 124 L186 124 L176 156 L64 156 Z" fill="#bae6fd" stroke="#334155" stroke-width="2.5" />
+            <!-- Techo -->
+            <rect x="64" y="156" width="112" height="114" rx="14" fill="#f1f5f9" stroke="#334155" stroke-width="2.5" />
+            <!-- Luneta trasera -->
+            <path d="M64 270 L176 270 L184 298 L56 298 Z" fill="#bae6fd" stroke="#334155" stroke-width="2.5" />
+            <!-- Maleta / tapa trasera -->
+            <path d="M54 298 L186 298 L190 356 Q120 374 50 356 Z" fill="#f8fafc" stroke="#334155" stroke-width="2.5" />
+            <!-- Puertas y guardabarros laterales -->
+            <line x1="36" y1="112" x2="64" y2="124" stroke="#334155" stroke-width="2" />
+            <line x1="204" y1="112" x2="176" y2="124" stroke="#334155" stroke-width="2" />
+            <line x1="36" y1="205" x2="64" y2="205" stroke="#334155" stroke-width="2" />
+            <line x1="204" y1="205" x2="176" y2="205" stroke="#334155" stroke-width="2" />
+            <line x1="36" y1="286" x2="64" y2="270" stroke="#334155" stroke-width="2" />
+            <line x1="204" y1="286" x2="176" y2="270" stroke="#334155" stroke-width="2" />
+            <!-- Ruedas (indicadores visuales laterales) -->
+            <rect x="22" y="76" width="12" height="44" rx="5" fill="#1e293b" />
+            <rect x="206" y="76" width="12" height="44" rx="5" fill="#1e293b" />
+            <rect x="22" y="280" width="12" height="44" rx="5" fill="#1e293b" />
+            <rect x="206" y="280" width="12" height="44" rx="5" fill="#1e293b" />
+            <!-- Etiquetas de orientación -->
+            <text x="120" y="34" text-anchor="middle" font-size="11" font-weight="800" fill="#475569">FRENTE</text>
+            <text x="120" y="388" text-anchor="middle" font-size="11" font-weight="800" fill="#475569">TRASERA</text>
+          </svg>`;
     }
 
     function etiquetaTipoMarca(tipo) {
@@ -292,14 +283,12 @@
       return "Abolladura";
     }
 
-    function renderCarroceriaHorizontal(marcas) {
+    function renderCarroceriaMismaOT(marcas) {
       repMarcasGlobal = Array.isArray(marcas) ? marcas.map(normalizarMarcaItem) : [];
       var pinesHtml = repMarcasGlobal.map(function(m, i) {
         var num = m.numero || (i + 1);
         var tipo = m.tipo || "abolladura";
-        var x = Math.max(4, Math.min(96, Number(m.x || 50)));
-        var y = Math.max(4, Math.min(96, Number(m.y || 50)));
-        return `<div class="car-pin-rep ${esc(tipo)}" style="left:${x}%; top:${y}%;">${num}</div>`;
+        return `<div class="car-pin-rep ${esc(tipo)}" style="left:${m.x}%; top:${m.y}%;">${num}</div>`;
       }).join("");
 
       var detalleMarcasHtml = repMarcasGlobal.length
@@ -312,8 +301,8 @@
         : `<p class="muted" style="margin-top:8px;">Sin marcas de abolladuras, rayaduras o defectos registradas. Toca el vehículo para ampliarlo.</p>`;
 
       return `
-        <div class="car-horiz-box">
-          <div class="car-horiz-top">
+        <div class="car-box">
+          <div class="car-top">
             <div class="car-legend">
               <span><i class="dot-lg" style="background:#d97706;"></i>Abolladura</span>
               <span><i class="dot-lg" style="background:#dc2626;"></i>Rayadura</span>
@@ -321,9 +310,11 @@
             </div>
             <button type="button" class="btn-zoom-car" onclick="abrirCarroceriaAmpliada()">🔍 Ampliar Carrocería</button>
           </div>
-          <div class="car-horiz-stage" onclick="abrirCarroceriaAmpliada()" title="Toca para ampliar la carrocería">
-            ${svgCarroceriaHorizontal()}
-            ${pinesHtml}
+          <div class="car-stage" onclick="abrirCarroceriaAmpliada()" title="Toca para ampliar la carrocería">
+            <div class="car-wrap">
+              ${svgCarroceriaMismaOT()}
+              ${pinesHtml}
+            </div>
           </div>
           ${detalleMarcasHtml}
         </div>
@@ -347,15 +338,13 @@
       if (prevBtn) prevBtn.classList.add("hidden");
       if (nextBtn) nextBtn.classList.add("hidden");
       if (cntEl) cntEl.textContent = "CARROCERÍA • " + repMarcasGlobal.length + " marca(s)";
-      if (metaEl) metaEl.textContent = "Vista Superior Horizontal de Carrocería";
+      if (metaEl) metaEl.textContent = "Vista Superior de Carrocería";
       if (descEl) descEl.textContent = "Abolladuras (ámbar), Rayaduras (rojo) y Defectos (morado)";
 
       var pinesAmpliados = repMarcasGlobal.map(function(m, i) {
         var num = m.numero || (i + 1);
         var tipo = m.tipo || "abolladura";
-        var x = Math.max(4, Math.min(96, Number(m.x || 50)));
-        var y = Math.max(4, Math.min(96, Number(m.y || 50)));
-        return `<div class="lb-car-pin ${esc(tipo)}" style="left:${x}%; top:${y}%;">${num}</div>`;
+        return `<div class="lb-car-pin ${esc(tipo)}" style="left:${m.x}%; top:${m.y}%;">${num}</div>`;
       }).join("");
 
       var listaAmpliada = repMarcasGlobal.length
@@ -370,8 +359,10 @@
         carWrap.classList.remove("hidden");
         carWrap.innerHTML = `
           <div class="lb-car-stage">
-            ${svgCarroceriaHorizontal()}
-            ${pinesAmpliados}
+            <div class="lb-car-wrap">
+              ${svgCarroceriaMismaOT()}
+              ${pinesAmpliados}
+            </div>
           </div>
           <div class="lb-marks-panel">${listaAmpliada}</div>
         `;
@@ -891,7 +882,7 @@
 
         <div class="card">
           <h2>🚗 Carrocería Superior (Abolladuras, Rayaduras y Defectos)</h2>
-          ${renderCarroceriaHorizontal(inspParsed.marcas)}
+          ${renderCarroceriaMismaOT(inspParsed.marcas)}
         </div>
 
         <div class="card">

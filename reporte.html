@@ -178,11 +178,15 @@
       var t = String((m && m.tipo) || "abolladura").toLowerCase();
       if (t !== "abolladura" && t !== "rayadura" && t !== "defecto") t = "abolladura";
       var desc = (m && (m.descripcion || m.detalle || m.nota || m.observacion)) || "";
+      var rawX = Number((m && m.x) !== undefined ? m.x : 50);
+      var rawY = Number((m && m.y) !== undefined ? m.y : 50);
+      var xHoriz = Math.max(4, Math.min(96, 100 - rawY));
+      var yHoriz = Math.max(4, Math.min(96, rawX));
       return {
         numero: (m && m.numero) || (i + 1),
         tipo: t,
-        x: Number((m && m.x) !== undefined ? m.x : 50),
-        y: Number((m && m.y) !== undefined ? m.y : 50),
+        x: xHoriz,
+        y: yHoriz,
         descripcion: String(desc).trim()
       };
     }

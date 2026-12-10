@@ -376,6 +376,13 @@
         <div class="card">
           <h2>📅 Próximos Servicios Programados</h2>
           ${proximosHtml}
+          <div style="margin-top:14px; padding-top:12px; border-top:1px solid #e2e8f0; display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between;" class="no-print">
+            <span style="font-size:0.84rem; font-weight:700; color:#334155;">¿Quieres actualizar el kilometraje de tu tablero?</span>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <input type="number" id="vh-km-cliente-inp" min="0" step="1" value="${kmActual > 0 ? kmActual : ''}" placeholder="Ej: 105400" style="width:130px; padding:7px 10px; border:1.5px solid #94a3b8; border-radius:9px; font-size:0.86rem; font-weight:700;" />
+              <button type="button" class="btn-print" style="background:#2563eb;" onclick="guardarKmClienteDesdeVisor(${JSON.stringify(tid)}, ${JSON.stringify(vehIdTxt)}, ${JSON.stringify(placaTxt)})">Actualizar KM</button>
+            </div>
+          </div>
         </div>
 
         <div class="card">
@@ -388,6 +395,40 @@
           ${fotosHtml}
         </div>
       `;
+    }
+
+
+    async function guardarKmClienteDesdeVisor(tid, vid, placa) {
+      var inp = document.getElementById("vh-km-cliente-inp");
+      var nuevoKm = Number(inp && inp.value ? inp.value : 0) || 0;
+      if (!(nuevoKm > 0)) {
+        alert("Ingresa un kilometraje válido mayor a 0.");
+        return;
+      }
+      var headers = {
+        "apikey": SUPA_KEY_DEF,
+        "Authorization": "Bearer " + SUPA_KEY_DEF,
+        "Content-Type": "application/json",
+        "Prefer": "return=minimal"
+      };
+      try {
+        if (vid) {
+          await fetch(`${SUPA_URL_DEF}/rest/v1/vehiculos?taller_id=eq.${encodeURIComponent(tid)}&id_vehiculo=eq.${encodeURIComponent(vid)}`, {
+            method: "PATCH",
+            headers: headers,
+            body: JSON.stringify({ km_actual: nuevoKm, kilometraje: nuevoKm, fecha_actualizacion: new Date().toISOString() })
+          });
+        } else if (placa) {
+          await fetch(`${SUPA_URL_DEF}/rest/v1/vehiculos?taller_id=eq.${encodeURIComponent(tid)}&placa=eq.${encodeURIComponent(placa)}`, {
+            method: "PATCH",
+            headers: headers,
+            body: JSON.stringify({ km_actual: nuevoKm, kilometraje: nuevoKm, fecha_actualizacion: new Date().toISOString() })
+          });
+        }
+        await cargarHistorialVehiculo();
+      } catch (e) {
+        alert("No se pudo actualizar el kilometraje en este momento.");
+      }
     }
 
     cargarHistorialVehiculo();

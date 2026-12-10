@@ -22,6 +22,28 @@
     .b-ok { background: #dcfce7; color: #15803d; }
     .b-amber { background: #fef3c7; color: #b45309; }
     .b-purple { background: #ede9fe; color: #6d28d9; }
+    .b-red { background: #fee2e2; color: #b91c1c; }
+
+    .inv-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 6px; }
+    .inv-item { padding: 9px 11px; border-radius: 10px; border: 1px solid #86efac; background: #f0fdf4; font-size: 0.86rem; font-weight: 700; color: #14532d; }
+    .inv-item-note { font-size: 0.78rem; font-weight: 600; color: #166534; margin-top: 2px; }
+
+    /* CARROCERÍA HORIZONTAL PARA MÓVIL Y ESCRITORIO */
+    .car-horiz-box { background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 12px; }
+    .car-horiz-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .car-legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 0.78rem; font-weight: 800; color: #334155; }
+    .car-legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .dot-lg { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+    .btn-zoom-car { padding: 5px 11px; border-radius: 8px; background: #1e293b; color: #fff; border: none; font-size: 0.78rem; font-weight: 800; cursor: pointer; }
+    .car-horiz-stage { position: relative; width: 100%; aspect-ratio: 5 / 3; max-height: 290px; margin: 0 auto; border-radius: 12px; background: #ffffff; border: 1.5px solid #cbd5e1; overflow: hidden; cursor: pointer; }
+    .car-horiz-stage svg { width: 100%; height: 100%; display: block; }
+    .car-pin-rep { position: absolute; transform: translate(-50%, -50%); width: 22px; height: 22px; border-radius: 999px; color: #fff; font-size: 0.72rem; font-weight: 900; display: flex; align-items: center; justify-content: center; border: 2px solid #ffffff; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.35); pointer-events: none; z-index: 4; }
+    .car-pin-rep.abolladura { background: #d97706; }
+    .car-pin-rep.rayadura { background: #dc2626; }
+    .car-pin-rep.defecto { background: #7c3aed; }
+    .car-marks-summary { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+    .car-mark-line { font-size: 0.84rem; padding: 7px 10px; border-radius: 9px; background: #ffffff; border: 1px solid #e2e8f0; }
+
     .pr-card { border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 12px; background: #f8fafc; margin-bottom: 10px; }
     .pr-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
     .pr-meta { font-size: 0.85rem; color: #334155; margin-bottom: 8px; font-weight: 600; }
@@ -43,20 +65,29 @@
     .tot-box strong { display: block; font-size: 1.02rem; margin-top: 2px; }
     .tot-box.highlight { background: #dcfce7; border-color: #86efac; }
     .tot-box.warn { background: #fef3c7; border-color: #fcd34d; }
+    .firma-box { background: #f8fafc; border: 1.5px dashed #94a3b8; border-radius: 12px; padding: 14px; text-align: center; }
+    .firma-box img { max-width: 100%; max-height: 150px; object-fit: contain; background: #fff; border-radius: 8px; padding: 6px; border: 1px solid #e2e8f0; }
     .muted { font-size: 0.86rem; color: #64748b; }
     .hidden { display: none !important; }
 
-    /* LIGHTBOX AMPLIADO IGUAL AL DE LA ORDEN DE TRABAJO */
+    /* LIGHTBOX DE FOTOS Y CARROCERÍA AMPLIADA */
     .lb-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.95); display: flex; flex-direction: column; z-index: 90; color: #fff; }
     .lb-top { display: flex; justify-content: space-between; align-items: center; padding: 13px 16px; background: rgba(0, 0, 0, 0.45); font-weight: 800; }
     .btn-x-exit { background: #ffffff; color: #dc2626; border: 1px solid #dc2626; border-radius: 10px; padding: 5px 10px; min-width: 34px; min-height: 34px; font-size: 1.05rem; font-weight: 900; line-height: 1; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
-    .lb-body { flex: 1; display: flex; align-items: center; justify-content: center; position: relative; padding: 12px; overflow: hidden; }
+    .lb-body { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; padding: 12px; overflow-y: auto; gap: 10px; }
     .lb-body img { max-width: 100%; max-height: 76vh; object-fit: contain; border-radius: 10px; }
     .lb-body video { max-width: 100%; max-height: 76vh; border-radius: 10px; background: #000; }
-    .lb-nav-btn { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(255, 255, 255, 0.2); color: #fff; border: none; width: 44px; height: 44px; border-radius: 50%; font-size: 1.5rem; font-weight: 900; cursor: pointer; }
+    .lb-nav-btn { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(255, 255, 255, 0.2); color: #fff; border: none; width: 44px; height: 44px; border-radius: 50%; font-size: 1.5rem; font-weight: 900; cursor: pointer; z-index: 5; }
     .lb-prev { left: 10px; }
     .lb-next { right: 10px; }
     .lb-bottom { padding: 13px 16px; background: rgba(0, 0, 0, 0.55); display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .lb-car-stage { position: relative; width: 100%; max-width: 680px; aspect-ratio: 5 / 3; background: #ffffff; border-radius: 14px; overflow: hidden; border: 2px solid #cbd5e1; }
+    .lb-car-stage svg { width: 100%; height: 100%; display: block; }
+    .lb-car-pin { position: absolute; transform: translate(-50%, -50%); width: 28px; height: 28px; border-radius: 999px; color: #fff; font-size: 0.82rem; font-weight: 900; display: flex; align-items: center; justify-content: center; border: 2px solid #ffffff; box-shadow: 0 3px 10px rgba(0,0,0,0.45); }
+    .lb-car-pin.abolladura { background: #d97706; }
+    .lb-car-pin.rayadura { background: #dc2626; }
+    .lb-car-pin.defecto { background: #7c3aed; }
+    .lb-marks-panel { width: 100%; max-width: 680px; background: rgba(30, 41, 59, 0.9); border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 12px; padding: 10px 12px; font-size: 0.84rem; }
   </style>
 </head>
 <body>
@@ -64,17 +95,18 @@
     <div class="card"><p class="muted">Cargando reporte de orden y prueba de ruta...</p></div>
   </div>
 
-  <!-- LIGHTBOX DE FOTOS / VIDEOS -->
+  <!-- LIGHTBOX DE FOTOS / VIDEOS / CARROCERÍA AMPLIADA -->
   <div class="lb-backdrop hidden" id="rep-lightbox">
     <div class="lb-top">
       <div id="rep-lb-counter">1 / 1</div>
       <button type="button" class="btn-x-exit" title="Cerrar" aria-label="Cerrar" onclick="cerrarRepLightbox()">✕</button>
     </div>
     <div class="lb-body">
-      <button type="button" class="lb-nav-btn lb-prev" onclick="navegarRepLightbox(-1)">‹</button>
-      <img id="rep-lb-img" src="" alt="Foto ampliada" />
+      <button type="button" id="rep-lb-prev" class="lb-nav-btn lb-prev" onclick="navegarRepLightbox(-1)">‹</button>
+      <img id="rep-lb-img" class="hidden" src="" alt="Foto ampliada" />
       <video id="rep-lb-video" class="hidden" controls playsinline preload="metadata"></video>
-      <button type="button" class="lb-nav-btn lb-next" onclick="navegarRepLightbox(1)">›</button>
+      <div id="rep-lb-car-wrap" class="hidden" style="width:100%; display:flex; flex-direction:column; align-items:center; gap:10px;"></div>
+      <button type="button" id="rep-lb-next" class="lb-nav-btn lb-next" onclick="navegarRepLightbox(1)">›</button>
     </div>
     <div class="lb-bottom">
       <div>
@@ -99,6 +131,8 @@
 
     var repMediaItems = [];
     var repLbIndex = 0;
+    var repLbMode = "MEDIA"; // "MEDIA" o "CARROCERIA"
+    var repMarcasGlobal = [];
 
     function esc(s) {
       var val = (s === null || s === undefined) ? "" : String(s);
@@ -140,23 +174,196 @@
       return v;
     }
 
-    function calcDistKm(puntos) {
-      if (!Array.isArray(puntos) || puntos.length < 2) return 0;
-      const toRad = function(g) { return (Number(g) * Math.PI) / 180; };
-      let total = 0;
-      for (let i = 1; i < puntos.length; i++) {
-        const p1 = puntos[i - 1], p2 = puntos[i];
-        const R = 6371;
-        const dLat = toRad(p2.lat - p1.lat);
-        const dLon = toRad(p2.lng - p1.lng);
-        const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(p1.lat)) * Math.cos(toRad(p2.lat)) * Math.sin(dLon / 2) ** 2;
-        total += R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+    function parsearInspeccion(rawChk) {
+      var checklist = [];
+      var marcas = [];
+      if (!rawChk) return { checklist: checklist, marcas: marcas };
+      var str = String(rawChk).trim();
+      if (str.charAt(0) === "{") {
+        try {
+          var parsed = JSON.parse(str);
+          if (parsed && Array.isArray(parsed.checklist)) {
+            checklist = parsed.checklist.map(function(it) {
+              if (typeof it === "string") return { nombre: it, nota: "" };
+              return { nombre: it.nombre || it.label || "", nota: it.nota || "" };
+            }).filter(function(x) { return x.nombre; });
+          }
+          if (parsed && Array.isArray(parsed.marcas)) {
+            marcas = parsed.marcas.map(function(m, i) {
+              var t = String(m.tipo || "abolladura").toLowerCase();
+              if (t !== "abolladura" && t !== "rayadura" && t !== "defecto") t = "abolladura";
+              return {
+                numero: m.numero || (i + 1),
+                tipo: t,
+                x: Number(m.x || 50),
+                y: Number(m.y || 50),
+                descripcion: String(m.descripcion || "").trim()
+              };
+            });
+          }
+          return { checklist: checklist, marcas: marcas };
+        } catch (e) {}
       }
-      return Number(total.toFixed(2));
+      checklist = str.split(",").map(function(part) {
+        var p = part.trim();
+        if (!p) return null;
+        var matchNota = p.match(/^(.+?)\s*\(([^()]+)\)\s*$/);
+        if (matchNota) return { nombre: matchNota[1].trim(), nota: matchNota[2].trim() };
+        return { nombre: p, nota: "" };
+      }).filter(Boolean);
+      return { checklist: checklist, marcas: marcas };
+    }
+
+    function svgCarroceriaHorizontal() {
+      return `
+        <svg viewBox="0 0 500 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Vista superior horizontal de carrocería">
+          <rect x="0" y="0" width="500" height="300" fill="#f8fafc"/>
+          <g stroke="#e2e8f0" stroke-width="1">
+            <line x1="0" y1="60" x2="500" y2="60"/><line x1="0" y1="120" x2="500" y2="120"/>
+            <line x1="0" y1="180" x2="500" y2="180"/><line x1="0" y1="240" x2="500" y2="240"/>
+            <line x1="100" y1="0" x2="100" y2="300"/><line x1="200" y1="0" x2="200" y2="300"/>
+            <line x1="300" y1="0" x2="300" y2="300"/><line x1="400" y1="0" x2="400" y2="300"/>
+          </g>
+          <text x="16" y="22" font-size="11" font-weight="800" fill="#64748b">LADO IZQUIERDO</text>
+          <text x="16" y="290" font-size="11" font-weight="800" fill="#64748b">LADO DERECHO</text>
+          <text x="435" y="22" font-size="11" font-weight="800" fill="#64748b">FRENTE</text>
+          <text x="40" y="154" font-size="11" font-weight="800" fill="#64748b">ATRÁS</text>
+
+          <!-- Neumáticos (horizontal: x=envergadura, y=largo) -->
+          <rect x="330" y="54" width="54" height="18" rx="6" fill="#1e293b"/>
+          <rect x="330" y="228" width="54" height="18" rx="6" fill="#1e293b"/>
+          <rect x="112" y="54" width="54" height="18" rx="6" fill="#1e293b"/>
+          <rect x="112" y="228" width="54" height="18" rx="6" fill="#1e293b"/>
+
+          <!-- Contorno superior horizontal del vehículo -->
+          <path d="M 68 82
+                   Q 60 150 68 218
+                   L 96 226
+                   L 396 226
+                   Q 432 214 438 150
+                   Q 432 86 396 74
+                   L 96 74 Z"
+                fill="#ffffff" stroke="#1e293b" stroke-width="3.5" stroke-linejoin="round"/>
+
+          <!-- Capó / Maletero y Parabrisas / Luneta -->
+          <path d="M 332 88 L 386 96 Q 406 150 386 204 L 332 212 Z" fill="#f1f5f9" stroke="#64748b" stroke-width="2"/>
+          <path d="M 294 92 L 330 88 L 330 212 L 294 208 Q 282 150 294 92 Z" fill="#cbd5e1" stroke="#334155" stroke-width="2"/>
+          <!-- Techo -->
+          <rect x="172" y="94" width="120" height="112" rx="14" fill="#e2e8f0" stroke="#334155" stroke-width="2.2"/>
+          <!-- Luneta trasera -->
+          <path d="M 134 94 L 170 94 L 170 206 L 134 206 Q 124 150 134 94 Z" fill="#cbd5e1" stroke="#334155" stroke-width="2"/>
+          <!-- Divisiones de puertas -->
+          <line x1="232" y1="74" x2="232" y2="94" stroke="#64748b" stroke-width="1.8"/>
+          <line x1="232" y1="206" x2="232" y2="226" stroke="#64748b" stroke-width="1.8"/>
+        </svg>
+      `;
+    }
+
+    function etiquetaTipoMarca(tipo) {
+      if (tipo === "rayadura") return "Rayadura";
+      if (tipo === "defecto") return "Defecto";
+      return "Abolladura";
+    }
+
+    function renderCarroceriaHorizontal(marcas) {
+      repMarcasGlobal = Array.isArray(marcas) ? marcas : [];
+      var pinesHtml = repMarcasGlobal.map(function(m, i) {
+        var num = m.numero || (i + 1);
+        var tipo = m.tipo || "abolladura";
+        var x = Math.max(4, Math.min(96, Number(m.x || 50)));
+        var y = Math.max(4, Math.min(96, Number(m.y || 50)));
+        return `<div class="car-pin-rep ${esc(tipo)}" style="left:${x}%; top:${y}%;">${num}</div>`;
+      }).join("");
+
+      var detalleMarcasHtml = repMarcasGlobal.length
+        ? `<div class="car-marks-summary">${repMarcasGlobal.map(function(m, i) {
+            var num = m.numero || (i + 1);
+            var tipo = m.tipo || "abolladura";
+            var bCls = tipo === "rayadura" ? "b-red" : (tipo === "defecto" ? "b-purple" : "b-amber");
+            return `<div class="car-mark-line"><span class="badge ${bCls}">#${num} ${esc(etiquetaTipoMarca(tipo))}</span> ${m.descripcion ? `<strong>${esc(m.descripcion)}</strong>` : `<span class="muted">Sin observación adicional</span>`}</div>`;
+          }).join("")}</div>`
+        : `<p class="muted" style="margin-top:8px;">Sin marcas de abolladuras, rayaduras o defectos registradas. Toca el vehículo para ampliarlo.</p>`;
+
+      return `
+        <div class="car-horiz-box">
+          <div class="car-horiz-top">
+            <div class="car-legend">
+              <span><i class="dot-lg" style="background:#d97706;"></i>Abolladura</span>
+              <span><i class="dot-lg" style="background:#dc2626;"></i>Rayadura</span>
+              <span><i class="dot-lg" style="background:#7c3aed;"></i>Defecto</span>
+            </div>
+            <button type="button" class="btn-zoom-car" onclick="abrirCarroceriaAmpliada()">🔍 Ampliar Carrocería</button>
+          </div>
+          <div class="car-horiz-stage" onclick="abrirCarroceriaAmpliada()" title="Toca para ampliar la carrocería">
+            ${svgCarroceriaHorizontal()}
+            ${pinesHtml}
+          </div>
+          ${detalleMarcasHtml}
+        </div>
+      `;
+    }
+
+    function abrirCarroceriaAmpliada() {
+      repLbMode = "CARROCERIA";
+      var lb = document.getElementById("rep-lightbox");
+      var imgEl = document.getElementById("rep-lb-img");
+      var vidEl = document.getElementById("rep-lb-video");
+      var carWrap = document.getElementById("rep-lb-car-wrap");
+      var prevBtn = document.getElementById("rep-lb-prev");
+      var nextBtn = document.getElementById("rep-lb-next");
+      var cntEl = document.getElementById("rep-lb-counter");
+      var metaEl = document.getElementById("rep-lb-meta");
+      var descEl = document.getElementById("rep-lb-desc");
+
+      if (imgEl) { imgEl.classList.add("hidden"); imgEl.src = ""; }
+      if (vidEl) { try { vidEl.pause(); } catch (e) {} vidEl.classList.add("hidden"); vidEl.src = ""; }
+      if (prevBtn) prevBtn.classList.add("hidden");
+      if (nextBtn) nextBtn.classList.add("hidden");
+      if (cntEl) cntEl.textContent = "CARROCERÍA • " + repMarcasGlobal.length + " marca(s)";
+      if (metaEl) metaEl.textContent = "Vista Superior Horizontal de Carrocería";
+      if (descEl) descEl.textContent = "Abolladuras (ámbar), Rayaduras (rojo) y Defectos (morado)";
+
+      var pinesAmpliados = repMarcasGlobal.map(function(m, i) {
+        var num = m.numero || (i + 1);
+        var tipo = m.tipo || "abolladura";
+        var x = Math.max(4, Math.min(96, Number(m.x || 50)));
+        var y = Math.max(4, Math.min(96, Number(m.y || 50)));
+        return `<div class="lb-car-pin ${esc(tipo)}" style="left:${x}%; top:${y}%;">${num}</div>`;
+      }).join("");
+
+      var listaAmpliada = repMarcasGlobal.length
+        ? repMarcasGlobal.map(function(m, i) {
+            var num = m.numero || (i + 1);
+            var tipo = m.tipo || "abolladura";
+            return `<div style="margin-bottom:4px;"><strong>#${num} (${esc(etiquetaTipoMarca(tipo))}):</strong> ${m.descripcion ? esc(m.descripcion) : "Sin detalle"}</div>`;
+          }).join("")
+        : `<div>Sin marcas registradas en la carrocería.</div>`;
+
+      if (carWrap) {
+        carWrap.classList.remove("hidden");
+        carWrap.innerHTML = `
+          <div class="lb-car-stage">
+            ${svgCarroceriaHorizontal()}
+            ${pinesAmpliados}
+          </div>
+          <div class="lb-marks-panel">${listaAmpliada}</div>
+        `;
+      }
+
+      if (lb) lb.classList.remove("hidden");
     }
 
     function abrirRepLightbox(idx) {
       if (!repMediaItems || !repMediaItems.length) return;
+      repLbMode = "MEDIA";
+      var carWrap = document.getElementById("rep-lb-car-wrap");
+      var prevBtn = document.getElementById("rep-lb-prev");
+      var nextBtn = document.getElementById("rep-lb-next");
+      if (carWrap) { carWrap.classList.add("hidden"); carWrap.innerHTML = ""; }
+      var multi = repMediaItems.length > 1;
+      if (prevBtn) prevBtn.classList.toggle("hidden", !multi);
+      if (nextBtn) nextBtn.classList.toggle("hidden", !multi);
+
       repLbIndex = Math.max(0, Math.min(idx, repMediaItems.length - 1));
       actualizarRepLightbox();
       var lb = document.getElementById("rep-lightbox");
@@ -166,12 +373,14 @@
     function cerrarRepLightbox() {
       var lb = document.getElementById("rep-lightbox");
       var vid = document.getElementById("rep-lb-video");
+      var carWrap = document.getElementById("rep-lb-car-wrap");
       if (vid) { try { vid.pause(); } catch (e) {} vid.src = ""; }
+      if (carWrap) { carWrap.classList.add("hidden"); carWrap.innerHTML = ""; }
       if (lb) lb.classList.add("hidden");
     }
 
     function navegarRepLightbox(delta) {
-      if (!repMediaItems || !repMediaItems.length) return;
+      if (repLbMode !== "MEDIA" || !repMediaItems || !repMediaItems.length) return;
       repLbIndex = (repLbIndex + delta + repMediaItems.length) % repMediaItems.length;
       actualizarRepLightbox();
     }
@@ -230,7 +439,6 @@
         var spanLat = Math.max(0.0025, (maxLat - minLat) * 1.45);
         var spanLng = Math.max(0.0025, (maxLng - minLng) * 1.45);
 
-        // Elegir zoom apropiado según extensión del recorrido
         var maxSpan = Math.max(spanLat, spanLng);
         var zoom = 15;
         if (maxSpan > 0.08) zoom = 12;
@@ -247,7 +455,6 @@
         }
 
         var cWorld = latLngToWorldPx(centerLat, centerLng, zoom);
-        var scalePx = 256 * Math.pow(2, zoom);
 
         function projectPt(pt) {
           var wp = latLngToWorldPx(pt.lat, pt.lng, zoom);
@@ -257,7 +464,6 @@
           };
         }
 
-        // Dibujar fondo base y mosaicos de OpenStreetMap / Carto
         ctx.fillStyle = "#e2e8f0";
         ctx.fillRect(0, 0, w, h);
 
@@ -321,7 +527,6 @@
           var ini = ptsCanvas[0];
           var fin = ptsCanvas[ptsCanvas.length - 1];
 
-          // Marcador de inicio (verde)
           ctx.beginPath();
           ctx.arc(ini.x, ini.y, 7, 0, Math.PI * 2);
           ctx.fillStyle = "#16a34a";
@@ -330,7 +535,6 @@
           ctx.strokeStyle = "#ffffff";
           ctx.stroke();
 
-          // Marcador de retorno / fin (rojo)
           ctx.beginPath();
           ctx.arc(fin.x, fin.y, 7, 0, Math.PI * 2);
           ctx.fillStyle = "#dc2626";
@@ -458,6 +662,23 @@
       const combTxt = fmtCombustible(ot.nivel_combustible);
       const motivoTxt = ot.motivo_ingreso || "-";
       const diagTxt = ot.diagnostico_mecanico || "";
+      const firmaUrl = String(ot.firma_url || (repData && repData.firma_url) || "").trim();
+
+      var inspParsed = parsearInspeccion(ot.checklist_recepcion);
+      if (!inspParsed.marcas.length && repData && Array.isArray(repData.marcas_carroceria)) {
+        inspParsed.marcas = repData.marcas_carroceria;
+      }
+
+      const inventarioHtml = inspParsed.checklist.length
+        ? `<div class="inv-list">${inspParsed.checklist.map(function(it) {
+            return `
+              <div class="inv-item">
+                <div>✓ ${esc(it.nombre)}</div>
+                ${it.nota ? `<div class="inv-item-note">Nota: ${esc(it.nota)}</div>` : ""}
+              </div>
+            `;
+          }).join("")}</div>`
+        : `<p class="muted">No hay ítems de inventario de ingreso registrados.</p>`;
 
       var totalMo = 0;
       var totalRep = 0;
@@ -550,6 +771,16 @@
           }).join("")
         : `<p class="muted">No hay pruebas de ruta registradas en esta orden.</p>`;
 
+      const firmaHtml = firmaUrl
+        ? `<div class="card">
+            <h2>✍ Firma del Cliente</h2>
+            <div class="firma-box">
+              <img src="${esc(firmaUrl)}" alt="Firma del cliente" />
+              <div class="sub" style="margin-top:8px;">Firmado por: <strong>${esc(cliente)}</strong></div>
+            </div>
+          </div>`
+        : "";
+
       appEl.innerHTML = `
         <div class="card">
           <div class="hdr">
@@ -582,6 +813,16 @@
             <div><strong>Motivo de ingreso:</strong> ${esc(motivoTxt)}</div>
             ${diagTxt ? `<div style="margin-top:6px;"><strong>Diagnóstico / Observaciones:</strong> ${esc(diagTxt)}</div>` : ""}
           </div>
+        </div>
+
+        <div class="card">
+          <h2>🧾 Inventario de Ingreso</h2>
+          ${inventarioHtml}
+        </div>
+
+        <div class="card">
+          <h2>🚗 Carrocería Superior (Abolladuras, Rayaduras y Defectos)</h2>
+          ${renderCarroceriaHorizontal(inspParsed.marcas)}
         </div>
 
         <div class="card">
@@ -620,6 +861,8 @@
           <h2>📷 Fotos y Evidencias del Vehículo (${fotos.length})</h2>
           ${fotosHtml}
         </div>
+
+        ${firmaHtml}
       `;
     }
 
@@ -627,8 +870,10 @@
       var lb = document.getElementById("rep-lightbox");
       if (!lb || lb.classList.contains("hidden")) return;
       if (e.key === "Escape") cerrarRepLightbox();
-      if (e.key === "ArrowLeft") navegarRepLightbox(-1);
-      if (e.key === "ArrowRight") navegarRepLightbox(1);
+      if (repLbMode === "MEDIA") {
+        if (e.key === "ArrowLeft") navegarRepLightbox(-1);
+        if (e.key === "ArrowRight") navegarRepLightbox(1);
+      }
     });
 
     cargarReporte();

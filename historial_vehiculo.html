@@ -201,6 +201,16 @@
       var colorVeh = (vehRow && vehRow.color) || (ots[0] && ots[0].color) || "-";
       var clienteVeh = (vehRow && vehRow.cliente_nombre) || (ots[0] && ots[0].cliente_nombre) || "-";
       var kmActual = Number((vehRow && (vehRow.km_actual || vehRow.kilometraje)) || (ots[0] && ots[0].kilometraje) || 0);
+      (crmData.registros || []).forEach(function(r) {
+        var matchPlaca = placaTxt && String(r.placa || "").trim().toUpperCase() === placaTxt;
+        var matchVeh = vehIdTxt && String(r.id_vehiculo || "").trim() === vehIdTxt;
+        if (matchPlaca || matchVeh) {
+          var rk = Number(r.kilometraje || r.km || 0) || 0;
+          if (rk > kmActual) kmActual = rk;
+        }
+      });
+      window._vhKmActualRegistrado = kmActual;
+      window._vhCrmActual = crmData;
 
       // Historial combinado: registros CRM manuales/automáticos + órdenes de trabajo
       var historialCombinado = [];
@@ -379,7 +389,7 @@
           <div style="margin-top:14px; padding-top:12px; border-top:1px solid #e2e8f0; display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between;" class="no-print">
             <span style="font-size:0.84rem; font-weight:700; color:#334155;">¿Quieres actualizar el kilometraje de tu tablero?</span>
             <div style="display:flex; gap:8px; align-items:center;">
-              <input type="number" id="vh-km-cliente-inp" min="0" step="1" value="${kmActual > 0 ? kmActual : ''}" placeholder="Ej: 105400" style="width:130px; padding:7px 10px; border:1.5px solid #94a3b8; border-radius:9px; font-size:0.86rem; font-weight:700;" />
+              <input type="number" id="vh-km-cliente-inp" min="${kmActual > 0 ? kmActual : 1}" step="1" value="${kmActual > 0 ? kmActual : ''}" placeholder="Ej: 115000" style="width:135px; padding:7px 10px; border:1.5px solid #94a3b8; border-radius:9px; font-size:0.86rem; font-weight:700;" />
               <button type="button" class="btn-print" style="background:#2563eb;" onclick="guardarKmClienteDesdeVisor(${JSON.stringify(tid)}, ${JSON.stringify(vehIdTxt)}, ${JSON.stringify(placaTxt)})">Actualizar KM</button>
             </div>
           </div>
@@ -401,33 +411,88 @@
     async function guardarKmClienteDesdeVisor(tid, vid, placa) {
       var inp = document.getElementById("vh-km-cliente-inp");
       var nuevoKm = Number(inp && inp.value ? inp.value : 0) || 0;
+      var kmRegistrado = Number(window._vhKmActualRegistrado || 0) || 0;
       if (!(nuevoKm > 0)) {
         alert("Ingresa un kilometraje válido mayor a 0.");
+        return;
+      }
+      if (kmRegistrado > 0 && nuevoKm < kmRegistrado) {
+        alert("No puedes ingresar un kilometraje menor al registrado (" + kmRegistrado.toLocaleString("es-VE") + " km). Ingresa un kilometraje igual o superior.");
+        if (inp) inp.value = String(kmRegistrado);
         return;
       }
       var headers = {
         "apikey": SUPA_KEY_DEF,
         "Authorization": "Bearer " + SUPA_KEY_DEF,
         "Content-Type": "application/json",
-        "Prefer": "return=minimal"
+        "Prefer": "return=representation"
       };
       try {
+        var filtroUrl = "";
         if (vid) {
-          await fetch(`${SUPA_URL_DEF}/rest/v1/vehiculos?taller_id=eq.${encodeURIComponent(tid)}&id_vehiculo=eq.${encodeURIComponent(vid)}`, {
-            method: "PATCH",
-            headers: headers,
-            body: JSON.stringify({ km_actual: nuevoKm, kilometraje: nuevoKm, fecha_actualizacion: new Date().toISOString() })
-          });
+          filtroUrl = `${SUPA_URL_DEF}/rest/v1/vehiculos?taller_id=eq.${encodeURIComponent(tid)}&id_vehiculo=eq.${encodeURIComponent(vid)}`;
         } else if (placa) {
-          await fetch(`${SUPA_URL_DEF}/rest/v1/vehiculos?taller_id=eq.${encodeURIComponent(tid)}&placa=eq.${encodeURIComponent(placa)}`, {
-            method: "PATCH",
-            headers: headers,
-            body: JSON.stringify({ km_actual: nuevoKm, kilometraje: nuevoKm, fecha_actualizacion: new Date().toISOString() })
-          });
+          filtroUrl = `${SUPA_URL_DEF}/rest/v1/vehiculos?taller_id=eq.${encodeURIComponent(tid)}&placa=eq.${encodeURIComponent(String(placa).toUpperCase())}`;
         }
+        if (!filtroUrl) {
+          alert("No se pudo identificar el vehículo para actualizar el kilometraje.");
+          return;
+        }
+        var resPatch = await fetch(filtroUrl, {
+          method: "PATCH",
+          headers: headers,
+          body: JSON.stringify({ km_actual: nuevoKm, kilometraje: nuevoKm, fecha_actualizacion: new Date().toISOString() })
+        });
+        if (!resPatch.ok) {
+          var errTxt = await resPatch.text().catch(function() { return ""; });
+          alert("No se pudo actualizar el kilometraje (" + resPatch.status + "): " + errTxt.slice(0, 120));
+          return;
+        }
+        var updatedRows = await resPatch.json().catch(function() { return []; });
+        if (!Array.isArray(updatedRows) || !updatedRows.length) {
+          alert("No se encontró el registro del vehículo en la base de datos para actualizar.");
+          return;
+        }
+
+        // Registrar el reporte del cliente en crm_vehiculos_v1 si existe en configuracion
+        try {
+          var crmCur = window._vhCrmActual && typeof window._vhCrmActual === "object"
+            ? {
+                registros: Array.isArray(window._vhCrmActual.registros) ? window._vhCrmActual.registros.slice() : [],
+                recurrencias: Array.isArray(window._vhCrmActual.recurrencias) ? window._vhCrmActual.recurrencias.slice() : []
+              }
+            : { registros: [], recurrencias: [] };
+          crmCur.registros.unshift({
+            id_reg: "KM-CLI-" + Date.now().toString().slice(-6),
+            id_vehiculo: vid || "",
+            placa: String(placa || "").toUpperCase(),
+            fecha: new Date().toISOString(),
+            kilometraje: nuevoKm,
+            servicio: "Reporte de Kilometraje del Cliente",
+            detalle: "Actualizado por el cliente desde el enlace del vehículo: " + nuevoKm.toLocaleString("es-VE") + " km",
+            origen: "Cliente (QR)"
+          });
+          await fetch(`${SUPA_URL_DEF}/rest/v1/configuracion?on_conflict=id_cfg`, {
+            method: "POST",
+            headers: {
+              "apikey": SUPA_KEY_DEF,
+              "Authorization": "Bearer " + SUPA_KEY_DEF,
+              "Content-Type": "application/json",
+              "Prefer": "resolution=merge-duplicates,return=minimal"
+            },
+            body: JSON.stringify([{
+              id_cfg: `${tid}__crm_vehiculos_v1`,
+              taller_id: tid,
+              clave: "crm_vehiculos_v1",
+              valor: JSON.stringify(crmCur)
+            }])
+          });
+        } catch (eCrm) {}
+
+        alert("Kilometraje actualizado a " + nuevoKm.toLocaleString("es-VE") + " km.");
         await cargarHistorialVehiculo();
       } catch (e) {
-        alert("No se pudo actualizar el kilometraje en este momento.");
+        alert("No se pudo actualizar el kilometraje en este momento: " + e.message);
       }
     }
 

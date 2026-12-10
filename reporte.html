@@ -7,32 +7,39 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
     body { background: #eef2f6; color: #0f172a; padding: 16px 12px 44px; line-height: 1.45; }
-    .wrap { max-width: 820px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    .wrap { max-width: 840px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
     .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 16px; padding: 18px; box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06); }
     .hdr { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; border-bottom: 1px solid #e2e8f0; padding-bottom: 12px; margin-bottom: 12px; }
     h1 { font-size: 1.25rem; font-weight: 900; color: #0f172a; }
     h2 { font-size: 1.05rem; font-weight: 800; margin-bottom: 10px; color: #0f172a; }
     .sub { font-size: 0.82rem; color: #64748b; font-weight: 600; margin-top: 2px; }
     .banner { background: #f8fafc; border: 1.5px solid #cbd5e1; border-left: 5px solid #2563eb; border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; }
-    .veh-title { font-size: 1.15rem; font-weight: 900; color: #0f172a; }
+    .veh-title { font-size: 1.18rem; font-weight: 900; color: #0f172a; }
     .specs { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 8px; padding-top: 8px; border-top: 1px solid #e2e8f0; font-size: 0.88rem; }
+    .info-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 11px 13px; font-size: 0.9rem; margin-top: 8px; }
     .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; }
     .b-blue { background: #dbeafe; color: #1d4ed8; }
     .b-ok { background: #dcfce7; color: #15803d; }
     .b-amber { background: #fef3c7; color: #b45309; }
+    .b-purple { background: #ede9fe; color: #6d28d9; }
     .pr-card { border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 12px; background: #f8fafc; margin-bottom: 10px; }
     .pr-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
     .pr-meta { font-size: 0.85rem; color: #334155; margin-bottom: 8px; font-weight: 600; }
     .map-box { background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 12px; }
     .map-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; font-size: 0.84rem; font-weight: 800; }
     .btn-link { display: inline-block; padding: 5px 10px; border-radius: 8px; background: #2563eb; color: #fff; text-decoration: none; font-size: 0.78rem; font-weight: 800; }
-    .photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 10px; }
+    .photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
     .photo-card { border: 1.5px solid #cbd5e1; border-radius: 12px; overflow: hidden; background: #f8fafc; }
-    .photo-card img { width: 100%; height: 135px; object-fit: cover; display: block; }
-    .photo-cap { padding: 6px 8px; font-size: 0.78rem; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    .photo-card img, .photo-card video { width: 100%; height: 140px; object-fit: cover; display: block; background: #0f172a; }
+    .photo-cap { padding: 7px 9px; font-size: 0.78rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; margin-top: 6px; }
     th, td { padding: 8px 6px; border-bottom: 1px solid #e2e8f0; text-align: left; }
     th { font-size: 0.74rem; text-transform: uppercase; color: #64748b; }
+    .tot-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; margin-top: 12px; }
+    .tot-box { padding: 11px 13px; border-radius: 12px; border: 1px solid #cbd5e1; background: #f8fafc; font-size: 0.88rem; }
+    .tot-box strong { display: block; font-size: 1.02rem; margin-top: 2px; }
+    .tot-box.highlight { background: #dcfce7; border-color: #86efac; }
+    .tot-box.warn { background: #fef3c7; border-color: #fcd34d; }
     .muted { font-size: 0.86rem; color: #64748b; }
   </style>
 </head>
@@ -45,6 +52,15 @@
     const SUPA_URL_DEF = "https://qptmgsjtsmpmhshttevq.supabase.co";
     const SUPA_KEY_DEF = "sb_publishable_Y0F-LF1kso_ZVRr7whbXPw_mYgRAolP";
 
+    const ESTADOS_LABEL = {
+      RECEPCION: "En Recepción",
+      EN_PROCESO: "En Progreso",
+      PAUSADO: "En Pausa",
+      ESPERA_REPUESTOS: "Espera Repuestos",
+      LISTO: "Terminado",
+      ENTREGADO: "Terminado (Entregado)"
+    };
+
     function esc(s) {
       var val = (s === null || s === undefined) ? "" : String(s);
       return val.replace(/[&<>"']/g, function(c) {
@@ -54,6 +70,35 @@
         if (c === '"') return "&quot;";
         return "&#39;";
       });
+    }
+
+    function fmtUsdBs(usd, tasa) {
+      var n = Number(usd || 0);
+      var base = (n < 0 ? "-$" : "$") + Math.abs(n).toFixed(2);
+      var t = Number(tasa || 0);
+      if (t > 0) {
+        var bs = (n * t).toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        return base + " (Bs. " + bs + ")";
+      }
+      return base;
+    }
+
+    function fmtFechaHora(iso) {
+      if (!iso) return "-";
+      var d = new Date(iso);
+      if (isNaN(d.getTime())) return String(iso);
+      return d.toLocaleString("es-VE", {
+        year: "numeric", month: "2-digit", day: "2-digit",
+        hour: "2-digit", minute: "2-digit", hour12: true
+      });
+    }
+
+    function fmtCombustible(val) {
+      var v = String(val || "").trim();
+      if (!v) return "-";
+      if (v === "LLENO" || v === "1/1") return "Lleno (4/4)";
+      if (v === "VACIO" || v === "0" || v === "E") return "Vacío (E)";
+      return v;
     }
 
     function calcDistKm(puntos) {
@@ -140,22 +185,55 @@
       const encCfgKey = encodeURIComponent("pruebas_de_ruta_v1");
 
       let repData = null;
+      let otRow = null;
+      let vehRow = null;
       let pruebas = [];
       let tareas = [];
       let fotos = [];
+      let tasaBs = 0;
+      let tallerCfg = { nombre: "Taller Automotriz", rif: "", telefono: "", datos: "" };
 
       try {
-        const [repRows, prRows, cfgPrRows, tRows, fRows] = await Promise.all([
+        const [otsRows, vehRows, repRows, prRows, cfgPrRows, tRows, fRows, allCfgRows] = await Promise.all([
+          fetch(`${SUPA_URL_DEF}/rest/v1/ordenes_trabajo?taller_id=eq.${encTid}&id_ot=eq.${encOt}`, { headers }).then(function(r) { return r.ok ? r.json() : []; }).catch(function() { return []; }),
+          fetch(`${SUPA_URL_DEF}/rest/v1/vehiculos?taller_id=eq.${encTid}`, { headers }).then(function(r) { return r.ok ? r.json() : []; }).catch(function() { return []; }),
           fetch(`${SUPA_URL_DEF}/rest/v1/configuracion?taller_id=eq.${encTid}&clave=eq.${encRepKey}&select=valor`, { headers }).then(function(r) { return r.ok ? r.json() : []; }).catch(function() { return []; }),
           fetch(`${SUPA_URL_DEF}/rest/v1/pruebas_ruta?taller_id=eq.${encTid}&id_ot=eq.${encOt}`, { headers }).then(function(r) { return r.ok ? r.json() : []; }).catch(function() { return []; }),
           fetch(`${SUPA_URL_DEF}/rest/v1/configuracion?taller_id=eq.${encTid}&clave=eq.${encCfgKey}&select=valor`, { headers }).then(function(r) { return r.ok ? r.json() : []; }).catch(function() { return []; }),
           fetch(`${SUPA_URL_DEF}/rest/v1/tareas_repuestos?taller_id=eq.${encTid}&id_ot=eq.${encOt}`, { headers }).then(function(r) { return r.ok ? r.json() : []; }).catch(function() { return []; }),
-          fetch(`${SUPA_URL_DEF}/rest/v1/fotos_ot?taller_id=eq.${encTid}&id_ot=eq.${encOt}`, { headers }).then(function(r) { return r.ok ? r.json() : []; }).catch(function() { return []; })
+          fetch(`${SUPA_URL_DEF}/rest/v1/fotos_ot?taller_id=eq.${encTid}&id_ot=eq.${encOt}`, { headers }).then(function(r) { return r.ok ? r.json() : []; }).catch(function() { return []; }),
+          fetch(`${SUPA_URL_DEF}/rest/v1/configuracion?taller_id=eq.${encTid}&clave=in.(nombre_taller,rif_taller,telefono_taller,datos_taller,tasa_bs)&select=clave,valor`, { headers }).then(function(r) { return r.ok ? r.json() : []; }).catch(function() { return []; })
         ]);
 
         if (Array.isArray(repRows) && repRows[0] && repRows[0].valor) {
-          repData = JSON.parse(repRows[0].valor);
+          try { repData = JSON.parse(repRows[0].valor); } catch (e) {}
         }
+        if (Array.isArray(otsRows) && otsRows[0]) {
+          otRow = otsRows[0];
+        }
+        if (Array.isArray(vehRows) && vehRows.length) {
+          var placaBuscada = String((otRow && otRow.placa) || (repData && repData.placa) || "").trim().toUpperCase();
+          var idVehBuscado = String((otRow && otRow.id_vehiculo) || "").trim();
+          vehRow = vehRows.find(function(v) {
+            return (idVehBuscado && String(v.id_vehiculo) === idVehBuscado)
+              || (placaBuscada && String(v.placa || "").trim().toUpperCase() === placaBuscada);
+          }) || null;
+        }
+
+        if (Array.isArray(allCfgRows) && allCfgRows.length) {
+          var mapCfg = {};
+          allCfgRows.forEach(function(c) { if (c && c.clave) mapCfg[String(c.clave).trim()] = c.valor; });
+          tasaBs = Number(mapCfg.tasa_bs || 0) || 0;
+          tallerCfg = {
+            nombre: mapCfg.nombre_taller || (repData && repData.taller && repData.taller.nombre) || "Taller Automotriz",
+            rif: mapCfg.rif_taller || (repData && repData.taller && repData.taller.rif) || "",
+            telefono: mapCfg.telefono_taller || (repData && repData.taller && repData.taller.telefono) || "",
+            datos: mapCfg.datos_taller || (repData && repData.taller && repData.taller.datos) || ""
+          };
+        } else if (repData && repData.taller) {
+          tallerCfg = Object.assign({}, tallerCfg, repData.taller);
+        }
+
         if (Array.isArray(prRows) && prRows.length) {
           pruebas = prRows.map(function(p) {
             return Object.assign({}, p, {
@@ -173,14 +251,88 @@
         if (!pruebas.length && repData && Array.isArray(repData.pruebas_ruta)) {
           pruebas = repData.pruebas_ruta;
         }
-        tareas = Array.isArray(tRows) ? tRows : (repData && Array.isArray(repData.tareas) ? repData.tareas : []);
-        fotos = Array.isArray(fRows) ? fRows : (repData && Array.isArray(repData.fotos) ? repData.fotos : []);
+
+        tareas = Array.isArray(tRows) && tRows.length ? tRows : (repData && Array.isArray(repData.tareas) ? repData.tareas : []);
+        fotos = Array.isArray(fRows) && fRows.length ? fRows : (repData && Array.isArray(repData.fotos) ? repData.fotos : []);
       } catch (e) {}
 
-      const tallerNom = (repData && repData.taller && repData.taller.nombre) || "Taller Automotriz";
-      const placa = (repData && repData.placa) || idOT;
-      const cliente = (repData && repData.cliente_nombre) || "-";
-      const vehDesc = repData && repData.vehiculo ? `${repData.vehiculo.marca || ""} ${repData.vehiculo.modelo || ""} ${repData.vehiculo.anio || ""}`.trim() : "";
+      const ot = Object.assign({}, repData || {}, otRow || {});
+      const veh = Object.assign({}, (repData && repData.vehiculo) || {}, vehRow || {});
+      const estadoRaw = String(ot.estado || "RECEPCION").toUpperCase();
+      const estadoTxt = ESTADOS_LABEL[estadoRaw] || ot.estado || "En Recepción";
+      const placa = String(ot.placa || idOT).toUpperCase();
+      const cliente = ot.cliente_nombre || "-";
+      const vehTitulo = [veh.marca || "", veh.modelo || "", veh.anio || ""].filter(Boolean).join(" ").trim() || placa;
+      const colorVeh = veh.color || ot.color || "-";
+      const fechaIngresoTxt = fmtFechaHora(ot.fecha_ingreso || ot.fecha);
+      const kmTxt = ot.kilometraje ? `${ot.kilometraje} km` : "-";
+      const combTxt = fmtCombustible(ot.nivel_combustible);
+      const motivoTxt = ot.motivo_ingreso || "-";
+      const diagTxt = ot.diagnostico_mecanico || "";
+
+      var totalMo = 0;
+      var totalRep = 0;
+      tareas.forEach(function(t) {
+        var cant = Number(t.cantidad || 1);
+        var sub = cant * Number(t.precio_venta || 0);
+        if (String(t.tipo || "").toUpperCase() === "REPUESTO") totalRep += sub;
+        else totalMo += sub;
+      });
+
+      var totalCalcItems = totalMo + totalRep;
+      var presupuestoTotal = Number(ot.presupuesto_total || 0);
+      if (presupuestoTotal <= 0 && totalCalcItems > 0) presupuestoTotal = totalCalcItems;
+      var abonado = Number(ot.abonado || 0);
+      var saldoPendiente = Math.max(0, presupuestoTotal - abonado);
+
+      const tareasHtml = tareas.length
+        ? `<table>
+            <thead>
+              <tr>
+                <th>Tipo</th>
+                <th>Operación / Concepto</th>
+                <th>Cant.</th>
+                <th>Subtotal</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${tareas.map(function(t) {
+                var esRep = String(t.tipo || "").toUpperCase() === "REPUESTO";
+                var cant = Number(t.cantidad || 1);
+                var sub = cant * Number(t.precio_venta || 0);
+                return `
+                  <tr>
+                    <td><span class="badge ${esRep ? "b-amber" : "b-ok"}">${esRep ? "Repuesto" : "Mano de Obra"}</span></td>
+                    <td><strong>${esc(t.descripcion || t.nombre || "-")}</strong></td>
+                    <td>${cant}</td>
+                    <td><strong>${esc(fmtUsdBs(sub, tasaBs))}</strong></td>
+                  </tr>
+                `;
+              }).join("")}
+            </tbody>
+          </table>`
+        : `<p class="muted">No hay operaciones ni repuestos registrados en esta orden.</p>`;
+
+      const fotosHtml = fotos.length
+        ? `<div class="photo-grid">${fotos.map(function(f, idx) {
+            var urlMed = f.url_full || f.url_thumb || "";
+            var esVid = /\.(mp4|webm|mov|m4v)(\?|$)/i.test(urlMed) || String(f.descripcion || "").indexOf("[VIDEO") !== -1;
+            var etapaLbl = f.etapa || "REGISTRO";
+            var descLimpia = String(f.descripcion || "").replace(/\[VIDEO(?::[^\]]*)?\]/gi, "").trim();
+            return `
+              <div class="photo-card">
+                ${esVid
+                  ? `<video src="${esc(urlMed)}" controls playsinline preload="metadata"></video>`
+                  : `<img src="${esc(urlMed)}" alt="Evidencia ${idx + 1}" loading="lazy" />`}
+                <div class="photo-cap">
+                  <span class="badge ${esVid ? "b-purple" : "b-blue"}">${esc(etapaLbl)}</span>
+                  ${f.usuario ? `<div style="font-size:0.72rem; color:#64748b; margin-top:3px;">Por: ${esc(f.usuario)}</div>` : ""}
+                  ${descLimpia ? `<div style="margin-top:3px; font-weight:600;">${esc(descLimpia)}</div>` : ""}
+                </div>
+              </div>
+            `;
+          }).join("")}</div>`
+        : `<p class="muted">No hay fotos ni videos registrados en esta orden.</p>`;
 
       const pruebasHtml = pruebas.length
         ? pruebas.map(function(pr, i) {
@@ -191,8 +343,8 @@
                   <span class="badge ${String(pr.estado || "").toUpperCase() === "COMPLETADA" ? "b-ok" : "b-amber"}">${esc(pr.estado || "SOLICITADA")}</span>
                 </div>
                 <div class="pr-meta">
-                  Salida: <strong>${esc(pr.hora_salida || "Pendiente")}</strong> •
-                  Retorno: <strong>${esc(pr.hora_retorno || "Pendiente")}</strong> •
+                  Salida: <strong>${esc(pr.hora_salida ? fmtFechaHora(pr.hora_salida) : "Pendiente")}</strong> •
+                  Retorno: <strong>${esc(pr.hora_retorno ? fmtFechaHora(pr.hora_retorno) : "Pendiente")}</strong> •
                   Distancia: <strong>${Number(pr.distancia_km || 0).toFixed(2)} km</strong>
                 </div>
                 ${renderMapaSVG(pr.puntos || [], "svg-rep-" + (pr.id_prueba || i))}
@@ -201,32 +353,63 @@
           }).join("")
         : `<p class="muted">No hay pruebas de ruta registradas en esta orden.</p>`;
 
-      const fotosHtml = fotos.length
-        ? `<div class="photo-grid">${fotos.map(function(f) {
-            return `
-              <div class="photo-card">
-                <img src="${esc(f.url_full || f.url_thumb || "")}" alt="Foto OT" loading="lazy" />
-                <div class="photo-cap"><strong>${esc(f.etapa || "OT")}</strong>${f.descripcion ? `<div>${esc(f.descripcion)}</div>` : ""}</div>
-              </div>
-            `;
-          }).join("")}</div>`
-        : `<p class="muted">Sin fotos registradas.</p>`;
-
       appEl.innerHTML = `
         <div class="card">
           <div class="hdr">
             <div>
-              <h1>${esc(tallerNom)}</h1>
-              <div class="sub">Reporte de Orden ${esc(idOT)}</div>
+              <h1>${esc(tallerCfg.nombre)}</h1>
+              <div class="sub">
+                ${tallerCfg.rif ? "RIF: " + esc(tallerCfg.rif) + " • " : ""}
+                ${tallerCfg.telefono ? "Tel: " + esc(tallerCfg.telefono) + " • " : ""}
+                Reporte de Orden y Estado del Vehículo
+              </div>
+              ${tallerCfg.datos ? `<div class="sub">${esc(tallerCfg.datos)}</div>` : ""}
             </div>
-            <span class="badge b-blue">${esc((repData && repData.estado) || "EN PROCESO")}</span>
+            <span class="badge b-blue">${esc(estadoTxt)}</span>
           </div>
+
           <div class="banner">
-            <div class="veh-title">${esc(vehDesc || placa)}</div>
+            <div class="veh-title">${esc(vehTitulo)} • Color: ${esc(colorVeh)}</div>
             <div class="specs">
-              <span><strong>Orden:</strong> ${esc(idOT)}</span>
+              <span><strong>Orden N°:</strong> ${esc(idOT)}</span>
+              <span><strong>Estado:</strong> ${esc(estadoTxt)}</span>
               <span><strong>Placa:</strong> ${esc(placa)}</span>
               <span><strong>Cliente:</strong> ${esc(cliente)}</span>
+              <span><strong>Ingreso:</strong> ${esc(fechaIngresoTxt)}</span>
+              <span><strong>Kilometraje:</strong> ${esc(kmTxt)}</span>
+              <span><strong>Combustible:</strong> ${esc(combTxt)}</span>
+            </div>
+          </div>
+
+          <div class="info-box">
+            <div><strong>Motivo de ingreso:</strong> ${esc(motivoTxt)}</div>
+            ${diagTxt ? `<div style="margin-top:6px;"><strong>Diagnóstico / Observaciones:</strong> ${esc(diagTxt)}</div>` : ""}
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>📋 Operaciones, Repuestos y Montos</h2>
+          ${tareasHtml}
+          <div class="tot-grid">
+            <div class="tot-box">
+              <span>Total Mano de Obra</span>
+              <strong>${esc(fmtUsdBs(totalMo, tasaBs))}</strong>
+            </div>
+            <div class="tot-box">
+              <span>Total Repuestos</span>
+              <strong>${esc(fmtUsdBs(totalRep, tasaBs))}</strong>
+            </div>
+            <div class="tot-box">
+              <span>Total Presupuesto</span>
+              <strong>${esc(fmtUsdBs(presupuestoTotal, tasaBs))}</strong>
+            </div>
+            <div class="tot-box highlight">
+              <span>Abonado</span>
+              <strong>${esc(fmtUsdBs(abonado, tasaBs))}</strong>
+            </div>
+            <div class="tot-box ${saldoPendiente > 0 ? "warn" : ""}">
+              <span>Saldo Pendiente</span>
+              <strong>${esc(fmtUsdBs(saldoPendiente, tasaBs))}</strong>
             </div>
           </div>
         </div>
@@ -237,7 +420,7 @@
         </div>
 
         <div class="card">
-          <h2>📷 Evidencias Fotográficas</h2>
+          <h2>📷 Fotos y Evidencias del Vehículo (${fotos.length})</h2>
           ${fotosHtml}
         </div>
       `;

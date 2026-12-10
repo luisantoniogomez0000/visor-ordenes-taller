@@ -46,12 +46,18 @@
     const SUPA_KEY_DEF = "sb_publishable_Y0F-LF1kso_ZVRr7whbXPw_mYgRAolP";
 
     function esc(s) {
-      return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", """: "&quot;", "'": "&#39;" }[c]));
+      return String(s ?? "").replace(/[&<>"']/g, function(c) {
+        if (c === "&") return "&amp;";
+        if (c === "<") return "&lt;";
+        if (c === ">") return "&gt;";
+        if (c === '"') return "&quot;";
+        return "&#39;";
+      });
     }
 
     function calcDistKm(puntos) {
       if (!Array.isArray(puntos) || puntos.length < 2) return 0;
-      const toRad = g => (Number(g) * Math.PI) / 180;
+      const toRad = function(g) { return (Number(g) * Math.PI) / 180; };
       let total = 0;
       for (let i = 1; i < puntos.length; i++) {
         const p1 = puntos[i - 1], p2 = puntos[i];
@@ -65,7 +71,7 @@
     }
 
     function renderMapaSVG(puntos, idSvg) {
-      const lista = Array.isArray(puntos) ? puntos.filter(p => p && p.lat !== undefined && p.lng !== undefined) : [];
+      const lista = Array.isArray(puntos) ? puntos.filter(function(p) { return p && p.lat !== undefined && p.lng !== undefined; }) : [];
       if (!lista.length) {
         return `<div class="map-box"><p class="muted">Sin coordenadas GPS registradas en esta prueba de ruta.</p></div>`;
       }
@@ -81,13 +87,13 @@
           </div>
         `;
       }
-      const lats = lista.map(p => Number(p.lat));
-      const lngs = lista.map(p => Number(p.lng));
+      const lats = lista.map(function(p) { return Number(p.lat); });
+      const lngs = lista.map(function(p) { return Number(p.lng); });
       const minLat = Math.min(...lats), maxLat = Math.max(...lats);
       const minLng = Math.min(...lngs), maxLng = Math.max(...lngs);
       const spanLat = Math.max(0.001, maxLat - minLat);
       const spanLng = Math.max(0.001, maxLng - minLng);
-      const ptsSvg = lista.map(p => {
+      const ptsSvg = lista.map(function(p) {
         const x = 26 + ((Number(p.lng) - minLng) / spanLng) * 268;
         const y = 164 - ((Number(p.lat) - minLat) / spanLat) * 138;
         return `${x.toFixed(1)},${y.toFixed(1)}`;
@@ -130,6 +136,7 @@
       const encTid = encodeURIComponent(tid);
       const encOt = encodeURIComponent(idOT);
       const encRepKey = encodeURIComponent(`reporte_ot_${idOT}`);
+      const encCfgKey = encodeURIComponent("pruebas_de_ruta_v1");
 
       let repData = null;
       let pruebas = [];
@@ -137,22 +144,32 @@
       let fotos = [];
 
       try {
-        const [repRows, prRows, tRows, fRows] = await Promise.all([
-          fetch(`${SUPA_URL_DEF}/rest/v1/configuracion?taller_id=eq.${encTid}&clave=eq.${encRepKey}&select=valor`, { headers }).then(r => r.ok ? r.json() : []),
-          fetch(`${SUPA_URL_DEF}/rest/v1/pruebas_ruta?taller_id=eq.${encTid}&id_ot=eq.${encOt}&order=creado_en.desc`, { headers }).then(r => r.ok ? r.json() : []),
-          fetch(`${SUPA_URL_DEF}/rest/v1/tareas_repuestos?taller_id=eq.${encTid}&id_ot=eq.${encOt}`, { headers }).then(r => r.ok ? r.json() : []),
-          fetch(`${SUPA_URL_DEF}/rest/v1/fotos_ot?taller_id=eq.${encTid}&id_ot=eq.${encOt}`, { headers }).then(r => r.ok ? r.json() : [])
+        const [repRows, prRows, cfgPrRows, tRows, fRows] = await Promise.all([
+          fetch(`${SUPA_URL_DEF}/rest/v1/configuracion?taller_id=eq.${encTid}&clave=eq.${encRepKey}&select=valor`, { headers }).then(function(r) { return r.ok ? r.json() : []; }).catch(function() { return []; }),
+          fetch(`${SUPA_URL_DEF}/rest/v1/pruebas_ruta?taller_id=eq.${encTid}&id_ot=eq.${encOt}`, { headers }).then(function(r) { return r.ok ? r.json() : []; }).catch(function() { return []; }),
+          fetch(`${SUPA_URL_DEF}/rest/v1/configuracion?taller_id=eq.${encTid}&clave=eq.${encCfgKey}&select=valor`, { headers }).then(function(r) { return r.ok ? r.json() : []; }).catch(function() { return []; }),
+          fetch(`${SUPA_URL_DEF}/rest/v1/tareas_repuestos?taller_id=eq.${encTid}&id_ot=eq.${encOt}`, { headers }).then(function(r) { return r.ok ? r.json() : []; }).catch(function() { return []; }),
+          fetch(`${SUPA_URL_DEF}/rest/v1/fotos_ot?taller_id=eq.${encTid}&id_ot=eq.${encOt}`, { headers }).then(function(r) { return r.ok ? r.json() : []; }).catch(function() { return []; })
         ]);
 
         if (Array.isArray(repRows) && repRows[0] && repRows[0].valor) {
           repData = JSON.parse(repRows[0].valor);
         }
         if (Array.isArray(prRows) && prRows.length) {
-          pruebas = prRows.map(p => ({
-            ...p,
-            puntos: Array.isArray(p.puntos) ? p.puntos : (typeof p.puntos === "string" ? (() => { try { return JSON.parse(p.puntos); } catch (e) { return []; } })() : [])
-          }));
-        } else if (repData && Array.isArray(repData.pruebas_ruta)) {
+          pruebas = prRows.map(function(p) {
+            return Object.assign({}, p, {
+              puntos: Array.isArray(p.puntos) ? p.puntos : (typeof p.puntos === "string" ? (function() { try { const arr = JSON.parse(p.puntos); return Array.isArray(arr) ? arr : []; } catch (e) { return []; } })() : [])
+            });
+          });
+        } else if (Array.isArray(cfgPrRows) && cfgPrRows[0] && cfgPrRows[0].valor) {
+          try {
+            const parsedCfg = JSON.parse(cfgPrRows[0].valor);
+            if (Array.isArray(parsedCfg)) {
+              pruebas = parsedCfg.filter(function(p) { return String(p.id_ot || "").trim().toUpperCase() === idOT; });
+            }
+          } catch (e) {}
+        }
+        if (!pruebas.length && repData && Array.isArray(repData.pruebas_ruta)) {
           pruebas = repData.pruebas_ruta;
         }
         tareas = Array.isArray(tRows) ? tRows : (repData && Array.isArray(repData.tareas) ? repData.tareas : []);
@@ -165,29 +182,33 @@
       const vehDesc = repData && repData.vehiculo ? `${repData.vehiculo.marca || ""} ${repData.vehiculo.modelo || ""} ${repData.vehiculo.anio || ""}`.trim() : "";
 
       const pruebasHtml = pruebas.length
-        ? pruebas.map(pr => `
-            <div class="pr-card">
-              <div class="pr-head">
-                <strong>${esc(pr.id_prueba || "PRUEBA")} • Conductor: ${esc(pr.conductor_nombre || "-")}</strong>
-                <span class="badge ${String(pr.estado || "").toUpperCase() === "COMPLETADA" ? "b-ok" : "b-amber"}">${esc(pr.estado || "SOLICITADA")}</span>
+        ? pruebas.map(function(pr, i) {
+            return `
+              <div class="pr-card">
+                <div class="pr-head">
+                  <strong>${esc(pr.id_prueba || "PRUEBA")} • Conductor: ${esc(pr.conductor_nombre || "-")}</strong>
+                  <span class="badge ${String(pr.estado || "").toUpperCase() === "COMPLETADA" ? "b-ok" : "b-amber"}">${esc(pr.estado || "SOLICITADA")}</span>
+                </div>
+                <div class="pr-meta">
+                  Salida: <strong>${esc(pr.hora_salida || "Pendiente")}</strong> •
+                  Retorno: <strong>${esc(pr.hora_retorno || "Pendiente")}</strong> •
+                  Distancia: <strong>${Number(pr.distancia_km || 0).toFixed(2)} km</strong>
+                </div>
+                ${renderMapaSVG(pr.puntos || [], "svg-rep-" + (pr.id_prueba || i))}
               </div>
-              <div class="pr-meta">
-                Salida: <strong>${esc(pr.hora_salida || "Pendiente")}</strong> •
-                Retorno: <strong>${esc(pr.hora_retorno || "Pendiente")}</strong> •
-                Distancia: <strong>${Number(pr.distancia_km || 0).toFixed(2)} km</strong>
-              </div>
-              ${renderMapaSVG(pr.puntos || [], "svg-rep-" + (pr.id_prueba || "1"))}
-            </div>
-          `).join("")
+            `;
+          }).join("")
         : `<p class="muted">No hay pruebas de ruta registradas en esta orden.</p>`;
 
       const fotosHtml = fotos.length
-        ? `<div class="photo-grid">${fotos.map(f => `
-            <div class="photo-card">
-              <img src="${esc(f.url_full || f.url_thumb || "")}" alt="Foto OT" loading="lazy" />
-              <div class="photo-cap"><strong>${esc(f.etapa || "OT")}</strong>${f.descripcion ? `<div>${esc(f.descripcion)}</div>` : ""}</div>
-            </div>
-          `).join("")}</div>`
+        ? `<div class="photo-grid">${fotos.map(function(f) {
+            return `
+              <div class="photo-card">
+                <img src="${esc(f.url_full || f.url_thumb || "")}" alt="Foto OT" loading="lazy" />
+                <div class="photo-cap"><strong>${esc(f.etapa || "OT")}</strong>${f.descripcion ? `<div>${esc(f.descripcion)}</div>` : ""}</div>
+              </div>
+            `;
+          }).join("")}</div>`
         : `<p class="muted">Sin fotos registradas.</p>`;
 
       appEl.innerHTML = `

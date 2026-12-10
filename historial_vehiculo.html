@@ -269,7 +269,7 @@
             <span style="font-size:0.84rem; font-weight:700; color:#334155;">¿Quieres actualizar el kilometraje de tu tablero?</span>
             <div style="display:flex; gap:8px; align-items:center;">
               <input type="number" id="vh-km-cliente-inp" step="1" value="${kmActual > 0 ? kmActual : ''}" placeholder="Ej: 115000" style="width:135px; padding:7px 10px; border:1.5px solid #94a3b8; border-radius:9px; font-size:0.86rem; font-weight:700;" />
-              <button type="button" id="vh-btn-upd-km" class="btn-print" style="background:#2563eb;" onclick="guardarKmClienteDesdeVisor(${JSON.stringify(tid)}, ${JSON.stringify(vehIdTxt)}, ${JSON.stringify(placaTxt)})">Actualizar KM</button>
+              <button type="button" id="vh-btn-upd-km" class="btn-print" style="background:#2563eb;" data-tid="${esc(tid)}" data-vid="${esc(vehIdTxt)}" data-placa="${esc(placaTxt)}" onclick="guardarKmClienteDesdeBoton(this)">Actualizar KM</button>
             </div>
           </div>
         </div>
@@ -465,6 +465,16 @@
       };
       window._vhEstadoActual = estadoActual;
       appEl.innerHTML = construirHtmlVista(estadoActual);
+    }
+
+
+    function guardarKmClienteDesdeBoton(btnEl) {
+      if (!btnEl) return;
+      guardarKmClienteDesdeVisor(
+        btnEl.getAttribute("data-tid") || "",
+        btnEl.getAttribute("data-vid") || "",
+        btnEl.getAttribute("data-placa") || ""
+      );
     }
 
     async function guardarKmClienteDesdeVisor(tid, vid, placa) {

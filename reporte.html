@@ -46,7 +46,8 @@
     const SUPA_KEY_DEF = "sb_publishable_Y0F-LF1kso_ZVRr7whbXPw_mYgRAolP";
 
     function esc(s) {
-      return String(s ?? "").replace(/[&<>"']/g, function(c) {
+      var val = (s === null || s === undefined) ? "" : String(s);
+      return val.replace(/[&<>"']/g, function(c) {
         if (c === "&") return "&amp;";
         if (c === "<") return "&lt;";
         if (c === ">") return "&gt;";

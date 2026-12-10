@@ -131,7 +131,7 @@
 
     var repMediaItems = [];
     var repLbIndex = 0;
-    var repLbMode = "MEDIA"; // "MEDIA" o "CARROCERIA"
+    var repLbMode = "MEDIA";
     var repMarcasGlobal = [];
 
     function esc(s) {
@@ -174,43 +174,72 @@
       return v;
     }
 
+    function normalizarMarcaItem(m, i) {
+      var t = String((m && m.tipo) || "abolladura").toLowerCase();
+      if (t !== "abolladura" && t !== "rayadura" && t !== "defecto") t = "abolladura";
+      var desc = (m && (m.descripcion || m.detalle || m.nota || m.observacion)) || "";
+      return {
+        numero: (m && m.numero) || (i + 1),
+        tipo: t,
+        x: Number((m && m.x) !== undefined ? m.x : 50),
+        y: Number((m && m.y) !== undefined ? m.y : 50),
+        descripcion: String(desc).trim()
+      };
+    }
+
     function parsearInspeccion(rawChk) {
       var checklist = [];
       var marcas = [];
       if (!rawChk) return { checklist: checklist, marcas: marcas };
+
       var str = String(rawChk).trim();
-      if (str.charAt(0) === "{") {
+      var sep = "||JSON_INSPECCION||";
+      var idxSep = str.indexOf(sep);
+      var textoParte = idxSep !== -1 ? str.slice(0, idxSep).trim() : str;
+      var jsonParte = idxSep !== -1 ? str.slice(idxSep + sep.length).trim() : "";
+
+      if (jsonParte) {
         try {
-          var parsed = JSON.parse(str);
-          if (parsed && Array.isArray(parsed.checklist)) {
-            checklist = parsed.checklist.map(function(it) {
+          var parsedJson = JSON.parse(jsonParte);
+          if (parsedJson && Array.isArray(parsedJson.checklist)) {
+            checklist = parsedJson.checklist.map(function(it) {
               if (typeof it === "string") return { nombre: it, nota: "" };
               return { nombre: it.nombre || it.label || "", nota: it.nota || "" };
             }).filter(function(x) { return x.nombre; });
           }
-          if (parsed && Array.isArray(parsed.marcas)) {
-            marcas = parsed.marcas.map(function(m, i) {
-              var t = String(m.tipo || "abolladura").toLowerCase();
-              if (t !== "abolladura" && t !== "rayadura" && t !== "defecto") t = "abolladura";
-              return {
-                numero: m.numero || (i + 1),
-                tipo: t,
-                x: Number(m.x || 50),
-                y: Number(m.y || 50),
-                descripcion: String(m.descripcion || "").trim()
-              };
-            });
+          if (parsedJson && Array.isArray(parsedJson.marcas)) {
+            marcas = parsedJson.marcas.map(normalizarMarcaItem);
           }
           return { checklist: checklist, marcas: marcas };
         } catch (e) {}
       }
-      checklist = str.split(",").map(function(part) {
-        var p = part.trim();
-        if (!p) return null;
-        var matchNota = p.match(/^(.+?)\s*\(([^()]+)\)\s*$/);
-        if (matchNota) return { nombre: matchNota[1].trim(), nota: matchNota[2].trim() };
-        return { nombre: p, nota: "" };
-      }).filter(Boolean);
+
+      if (str.charAt(0) === "{") {
+        try {
+          var parsedObj = JSON.parse(str);
+          if (parsedObj && Array.isArray(parsedObj.checklist)) {
+            checklist = parsedObj.checklist.map(function(it) {
+              if (typeof it === "string") return { nombre: it, nota: "" };
+              return { nombre: it.nombre || it.label || "", nota: it.nota || "" };
+            }).filter(function(x) { return x.nombre; });
+          }
+          if (parsedObj && Array.isArray(parsedObj.marcas)) {
+            marcas = parsedObj.marcas.map(normalizarMarcaItem);
+          }
+          return { checklist: checklist, marcas: marcas };
+        } catch (e) {}
+      }
+
+      if (textoParte) {
+        checklist = textoParte.split(",").map(function(part) {
+          var p = part.trim();
+          if (!p || p.indexOf("||JSON_INSPECCION||") !== -1) return null;
+          var matchNota = p.match(/^(.+?)\s*\(([^()]+)\)\s*$/);
+          if (matchNota) return { nombre: matchNota[1].trim(), nota: matchNota[2].trim() };
+          return { nombre: p, nota: "" };
+        }).filter(Boolean);
+      }
+
       return { checklist: checklist, marcas: marcas };
     }
 
@@ -229,13 +258,11 @@
           <text x="435" y="22" font-size="11" font-weight="800" fill="#64748b">FRENTE</text>
           <text x="40" y="154" font-size="11" font-weight="800" fill="#64748b">ATRÁS</text>
 
-          <!-- Neumáticos (horizontal: x=envergadura, y=largo) -->
           <rect x="330" y="54" width="54" height="18" rx="6" fill="#1e293b"/>
           <rect x="330" y="228" width="54" height="18" rx="6" fill="#1e293b"/>
           <rect x="112" y="54" width="54" height="18" rx="6" fill="#1e293b"/>
           <rect x="112" y="228" width="54" height="18" rx="6" fill="#1e293b"/>
 
-          <!-- Contorno superior horizontal del vehículo -->
           <path d="M 68 82
                    Q 60 150 68 218
                    L 96 226
@@ -245,14 +272,10 @@
                    L 96 74 Z"
                 fill="#ffffff" stroke="#1e293b" stroke-width="3.5" stroke-linejoin="round"/>
 
-          <!-- Capó / Maletero y Parabrisas / Luneta -->
           <path d="M 332 88 L 386 96 Q 406 150 386 204 L 332 212 Z" fill="#f1f5f9" stroke="#64748b" stroke-width="2"/>
           <path d="M 294 92 L 330 88 L 330 212 L 294 208 Q 282 150 294 92 Z" fill="#cbd5e1" stroke="#334155" stroke-width="2"/>
-          <!-- Techo -->
           <rect x="172" y="94" width="120" height="112" rx="14" fill="#e2e8f0" stroke="#334155" stroke-width="2.2"/>
-          <!-- Luneta trasera -->
           <path d="M 134 94 L 170 94 L 170 206 L 134 206 Q 124 150 134 94 Z" fill="#cbd5e1" stroke="#334155" stroke-width="2"/>
-          <!-- Divisiones de puertas -->
           <line x1="232" y1="74" x2="232" y2="94" stroke="#64748b" stroke-width="1.8"/>
           <line x1="232" y1="206" x2="232" y2="226" stroke="#64748b" stroke-width="1.8"/>
         </svg>
@@ -266,7 +289,7 @@
     }
 
     function renderCarroceriaHorizontal(marcas) {
-      repMarcasGlobal = Array.isArray(marcas) ? marcas : [];
+      repMarcasGlobal = Array.isArray(marcas) ? marcas.map(normalizarMarcaItem) : [];
       var pinesHtml = repMarcasGlobal.map(function(m, i) {
         var num = m.numero || (i + 1);
         var tipo = m.tipo || "abolladura";
@@ -280,7 +303,7 @@
             var num = m.numero || (i + 1);
             var tipo = m.tipo || "abolladura";
             var bCls = tipo === "rayadura" ? "b-red" : (tipo === "defecto" ? "b-purple" : "b-amber");
-            return `<div class="car-mark-line"><span class="badge ${bCls}">#${num} ${esc(etiquetaTipoMarca(tipo))}</span> ${m.descripcion ? `<strong>${esc(m.descripcion)}</strong>` : `<span class="muted">Sin observación adicional</span>`}</div>`;
+            return `<div class="car-mark-line"><span class="badge ${bCls}">#${num} ${esc(etiquetaTipoMarca(tipo))}</span> ${m.descripcion ? `<strong>${esc(m.descripcion)}</strong>` : `<span class="muted">Sin descripción</span>`}</div>`;
           }).join("")}</div>`
         : `<p class="muted" style="margin-top:8px;">Sin marcas de abolladuras, rayaduras o defectos registradas. Toca el vehículo para ampliarlo.</p>`;
 
@@ -335,7 +358,7 @@
         ? repMarcasGlobal.map(function(m, i) {
             var num = m.numero || (i + 1);
             var tipo = m.tipo || "abolladura";
-            return `<div style="margin-bottom:4px;"><strong>#${num} (${esc(etiquetaTipoMarca(tipo))}):</strong> ${m.descripcion ? esc(m.descripcion) : "Sin detalle"}</div>`;
+            return `<div style="margin-bottom:4px;"><strong>#${num} (${esc(etiquetaTipoMarca(tipo))}):</strong> ${m.descripcion ? esc(m.descripcion) : "Sin descripción"}</div>`;
           }).join("")
         : `<div>Sin marcas registradas en la carrocería.</div>`;
 
@@ -408,6 +431,21 @@
       if (item.usuario) partesMeta.push("Por: " + item.usuario);
       if (metaEl) metaEl.textContent = partesMeta.join(" • ") || "Evidencia";
       if (descEl) descEl.textContent = item.descripcion || "";
+    }
+
+    function calcDistKm(puntos) {
+      if (!Array.isArray(puntos) || puntos.length < 2) return 0;
+      const toRad = function(g) { return (Number(g) * Math.PI) / 180; };
+      let total = 0;
+      for (let i = 1; i < puntos.length; i++) {
+        const p1 = puntos[i - 1], p2 = puntos[i];
+        const R = 6371;
+        const dLat = toRad(p2.lat - p1.lat);
+        const dLon = toRad(p2.lng - p1.lng);
+        const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(p1.lat)) * Math.cos(toRad(p2.lat)) * Math.sin(dLon / 2) ** 2;
+        total += R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+      }
+      return Number(total.toFixed(2));
     }
 
     function renderMapaConMosaicos(puntos, canvasId) {
@@ -666,7 +704,7 @@
 
       var inspParsed = parsearInspeccion(ot.checklist_recepcion);
       if (!inspParsed.marcas.length && repData && Array.isArray(repData.marcas_carroceria)) {
-        inspParsed.marcas = repData.marcas_carroceria;
+        inspParsed.marcas = repData.marcas_carroceria.map(normalizarMarcaItem);
       }
 
       const inventarioHtml = inspParsed.checklist.length
@@ -816,16 +854,6 @@
         </div>
 
         <div class="card">
-          <h2>🧾 Inventario de Ingreso</h2>
-          ${inventarioHtml}
-        </div>
-
-        <div class="card">
-          <h2>🚗 Carrocería Superior (Abolladuras, Rayaduras y Defectos)</h2>
-          ${renderCarroceriaHorizontal(inspParsed.marcas)}
-        </div>
-
-        <div class="card">
           <h2>📋 Operaciones, Repuestos y Montos</h2>
           ${tareasHtml}
           <div class="tot-grid">
@@ -850,6 +878,16 @@
               <strong>${esc(fmtUsdBs(saldoPendiente, tasaBs))}</strong>
             </div>
           </div>
+        </div>
+
+        <div class="card">
+          <h2>🧾 Inventario de Ingreso</h2>
+          ${inventarioHtml}
+        </div>
+
+        <div class="card">
+          <h2>🚗 Carrocería Superior (Abolladuras, Rayaduras y Defectos)</h2>
+          ${renderCarroceriaHorizontal(inspParsed.marcas)}
         </div>
 
         <div class="card">

@@ -237,10 +237,39 @@
 
       historialCombinado.sort(function(a, b) { return String(b.fecha || "").localeCompare(String(a.fecha || "")); });
 
-      // Próximos servicios recurrentes del vehículo
+      // Próximos servicios recurrentes del vehículo (incluyendo derivados de OTs terminadas si aplican)
       var recsVeh = (crmData.recurrencias || []).filter(function(rec) {
         return (vehIdTxt && String(rec.id_vehiculo) === vehIdTxt)
           || (placaTxt && String(rec.placa || "").trim().toUpperCase() === placaTxt);
+      }).map(function(r) { return Object.assign({}, r); });
+
+      ots.filter(function(o) {
+        return ["LISTO", "ENTREGADO"].includes(String(o.estado || "").toUpperCase());
+      }).forEach(function(o) {
+        var ts = tareas.filter(function(t) { return String(t.id_ot) === String(o.id_ot); });
+        var kmOt = Number(o.kilometraje || kmActual || 0) || 0;
+        var fecOt = o.fecha_ingreso || o.fecha || new Date().toISOString();
+        var nombres = ts.length
+          ? ts.map(function(t) { return String(t.descripcion || t.nombre || "").replace(/\s*\[PRUEBA_RUTA\]/gi, "").trim(); }).filter(function(x) { return x && !/^prueba de ruta terminada$/i.test(x); })
+          : [String(o.motivo_ingreso || "").trim()].filter(Boolean);
+        nombres.forEach(function(nom) {
+          if (/aceite|pastilla|freno|fluido|filtro|buj[ií]a|correa|preventivo|afinaci[oó]n|entonaci[oó]n|transmisi[oó]n/i.test(nom)) {
+            var yaEsta = recsVeh.some(function(rv) { return String(rv.servicio || "").trim().toLowerCase() === nom.toLowerCase(); });
+            if (!yaEsta) {
+              recsVeh.push({
+                id_rec: "REC-AUTO-" + String(o.id_ot) + "-" + nom.slice(0, 8),
+                id_vehiculo: vehIdTxt,
+                placa: placaTxt,
+                servicio: nom,
+                detalle: o.motivo_ingreso ? ("Motivo: " + o.motivo_ingreso) : "",
+                cada_km: 15000,
+                cada_meses: 6,
+                ultimo_km: kmOt,
+                ultima_fecha: fecOt
+              });
+            }
+          }
+        });
       });
 
       var proximosHtml = recsVeh.length

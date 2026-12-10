@@ -28,8 +28,11 @@
     .map-box { background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 12px; }
     .map-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; font-size: 0.84rem; font-weight: 800; }
     .btn-link { display: inline-block; padding: 5px 10px; border-radius: 8px; background: #2563eb; color: #fff; text-decoration: none; font-size: 0.78rem; font-weight: 800; }
+    .map-canvas-wrap { position: relative; width: 100%; height: 230px; border-radius: 12px; overflow: hidden; border: 1.5px solid #cbd5e1; background: #dbeafe; }
+    .map-canvas-wrap canvas { width: 100%; height: 100%; display: block; }
     .photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
-    .photo-card { border: 1.5px solid #cbd5e1; border-radius: 12px; overflow: hidden; background: #f8fafc; }
+    .photo-card { border: 1.5px solid #cbd5e1; border-radius: 12px; overflow: hidden; background: #f8fafc; cursor: pointer; transition: transform 0.12s ease, border-color 0.15s ease; }
+    .photo-card:hover { border-color: #2563eb; transform: translateY(-2px); }
     .photo-card img, .photo-card video { width: 100%; height: 140px; object-fit: cover; display: block; background: #0f172a; }
     .photo-cap { padding: 7px 9px; font-size: 0.78rem; }
     table { width: 100%; border-collapse: collapse; font-size: 0.88rem; margin-top: 6px; }
@@ -41,11 +44,44 @@
     .tot-box.highlight { background: #dcfce7; border-color: #86efac; }
     .tot-box.warn { background: #fef3c7; border-color: #fcd34d; }
     .muted { font-size: 0.86rem; color: #64748b; }
+    .hidden { display: none !important; }
+
+    /* LIGHTBOX AMPLIADO IGUAL AL DE LA ORDEN DE TRABAJO */
+    .lb-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.95); display: flex; flex-direction: column; z-index: 90; color: #fff; }
+    .lb-top { display: flex; justify-content: space-between; align-items: center; padding: 13px 16px; background: rgba(0, 0, 0, 0.45); font-weight: 800; }
+    .btn-x-exit { background: #ffffff; color: #dc2626; border: 1px solid #dc2626; border-radius: 10px; padding: 5px 10px; min-width: 34px; min-height: 34px; font-size: 1.05rem; font-weight: 900; line-height: 1; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+    .lb-body { flex: 1; display: flex; align-items: center; justify-content: center; position: relative; padding: 12px; overflow: hidden; }
+    .lb-body img { max-width: 100%; max-height: 76vh; object-fit: contain; border-radius: 10px; }
+    .lb-body video { max-width: 100%; max-height: 76vh; border-radius: 10px; background: #000; }
+    .lb-nav-btn { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(255, 255, 255, 0.2); color: #fff; border: none; width: 44px; height: 44px; border-radius: 50%; font-size: 1.5rem; font-weight: 900; cursor: pointer; }
+    .lb-prev { left: 10px; }
+    .lb-next { right: 10px; }
+    .lb-bottom { padding: 13px 16px; background: rgba(0, 0, 0, 0.55); display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
   </style>
 </head>
 <body>
   <div class="wrap" id="reporte-app">
     <div class="card"><p class="muted">Cargando reporte de orden y prueba de ruta...</p></div>
+  </div>
+
+  <!-- LIGHTBOX DE FOTOS / VIDEOS -->
+  <div class="lb-backdrop hidden" id="rep-lightbox">
+    <div class="lb-top">
+      <div id="rep-lb-counter">1 / 1</div>
+      <button type="button" class="btn-x-exit" title="Cerrar" aria-label="Cerrar" onclick="cerrarRepLightbox()">✕</button>
+    </div>
+    <div class="lb-body">
+      <button type="button" class="lb-nav-btn lb-prev" onclick="navegarRepLightbox(-1)">‹</button>
+      <img id="rep-lb-img" src="" alt="Foto ampliada" />
+      <video id="rep-lb-video" class="hidden" controls playsinline preload="metadata"></video>
+      <button type="button" class="lb-nav-btn lb-next" onclick="navegarRepLightbox(1)">›</button>
+    </div>
+    <div class="lb-bottom">
+      <div>
+        <div id="rep-lb-meta" style="font-weight:800; font-size:0.92rem;"></div>
+        <div id="rep-lb-desc" style="font-size:0.82rem; color:#cbd5e1; margin-top:2px;"></div>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -60,6 +96,9 @@
       LISTO: "Terminado",
       ENTREGADO: "Terminado (Entregado)"
     };
+
+    var repMediaItems = [];
+    var repLbIndex = 0;
 
     function esc(s) {
       var val = (s === null || s === undefined) ? "" : String(s);
@@ -116,40 +155,193 @@
       return Number(total.toFixed(2));
     }
 
-    function renderMapaSVG(puntos, idSvg) {
-      const lista = Array.isArray(puntos) ? puntos.filter(function(p) { return p && p.lat !== undefined && p.lng !== undefined; }) : [];
+    function abrirRepLightbox(idx) {
+      if (!repMediaItems || !repMediaItems.length) return;
+      repLbIndex = Math.max(0, Math.min(idx, repMediaItems.length - 1));
+      actualizarRepLightbox();
+      var lb = document.getElementById("rep-lightbox");
+      if (lb) lb.classList.remove("hidden");
+    }
+
+    function cerrarRepLightbox() {
+      var lb = document.getElementById("rep-lightbox");
+      var vid = document.getElementById("rep-lb-video");
+      if (vid) { try { vid.pause(); } catch (e) {} vid.src = ""; }
+      if (lb) lb.classList.add("hidden");
+    }
+
+    function navegarRepLightbox(delta) {
+      if (!repMediaItems || !repMediaItems.length) return;
+      repLbIndex = (repLbIndex + delta + repMediaItems.length) % repMediaItems.length;
+      actualizarRepLightbox();
+    }
+
+    function actualizarRepLightbox() {
+      var item = repMediaItems[repLbIndex];
+      if (!item) return cerrarRepLightbox();
+      var cntEl = document.getElementById("rep-lb-counter");
+      var imgEl = document.getElementById("rep-lb-img");
+      var vidEl = document.getElementById("rep-lb-video");
+      var metaEl = document.getElementById("rep-lb-meta");
+      var descEl = document.getElementById("rep-lb-desc");
+
+      if (cntEl) cntEl.textContent = (repLbIndex + 1) + " / " + repMediaItems.length;
+      if (item.esVideo) {
+        if (imgEl) { imgEl.classList.add("hidden"); imgEl.src = ""; }
+        if (vidEl) { vidEl.classList.remove("hidden"); vidEl.src = item.url; }
+      } else {
+        if (vidEl) { try { vidEl.pause(); } catch (e) {} vidEl.classList.add("hidden"); vidEl.src = ""; }
+        if (imgEl) { imgEl.classList.remove("hidden"); imgEl.src = item.url; }
+      }
+      var partesMeta = [];
+      if (item.esVideo) partesMeta.push("VIDEO");
+      if (item.etapa) partesMeta.push("Etapa: " + item.etapa);
+      if (item.usuario) partesMeta.push("Por: " + item.usuario);
+      if (metaEl) metaEl.textContent = partesMeta.join(" • ") || "Evidencia";
+      if (descEl) descEl.textContent = item.descripcion || "";
+    }
+
+    function renderMapaConMosaicos(puntos, canvasId) {
+      const lista = Array.isArray(puntos) ? puntos.filter(function(p) { return p && !isNaN(Number(p.lat)) && !isNaN(Number(p.lng)); }) : [];
       if (!lista.length) {
         return `<div class="map-box"><p class="muted">Sin coordenadas GPS registradas en esta prueba de ruta.</p></div>`;
       }
-      if (lista.length === 1) {
-        const pt = lista[0];
-        const osmUrl = `https://www.openstreetmap.org/?mlat=${encodeURIComponent(pt.lat)}&mlon=${encodeURIComponent(pt.lng)}#map=16/${encodeURIComponent(pt.lat)}/${encodeURIComponent(pt.lng)}`;
-        return `
-          <div class="map-box">
-            <div class="map-top">
-              <span>📍 Punto inicial: ${Number(pt.lat).toFixed(5)}, ${Number(pt.lng).toFixed(5)}</span>
-              <a class="btn-link" href="${osmUrl}" target="_blank" rel="noopener noreferrer">Abrir en Mapa ↗</a>
-            </div>
-          </div>
-        `;
-      }
-      const lats = lista.map(function(p) { return Number(p.lat); });
-      const lngs = lista.map(function(p) { return Number(p.lng); });
-      const minLat = Math.min(...lats), maxLat = Math.max(...lats);
-      const minLng = Math.min(...lngs), maxLng = Math.max(...lngs);
-      const spanLat = Math.max(0.001, maxLat - minLat);
-      const spanLng = Math.max(0.001, maxLng - minLng);
-      const ptsSvg = lista.map(function(p) {
-        const x = 26 + ((Number(p.lng) - minLng) / spanLng) * 268;
-        const y = 164 - ((Number(p.lat) - minLat) / spanLat) * 138;
-        return `${x.toFixed(1)},${y.toFixed(1)}`;
-      }).join(" ");
-      const [x0, y0] = ptsSvg.split(" ")[0].split(",");
-      const ultStr = ptsSvg.split(" ").slice(-1)[0];
-      const [x1, y1] = ultStr.split(",");
       const distKm = calcDistKm(lista);
       const ultPt = lista[lista.length - 1];
       const osmUrl = `https://www.openstreetmap.org/?mlat=${encodeURIComponent(ultPt.lat)}&mlon=${encodeURIComponent(ultPt.lng)}#map=15/${encodeURIComponent(ultPt.lat)}/${encodeURIComponent(ultPt.lng)}`;
+
+      setTimeout(function() {
+        var canvas = document.getElementById(canvasId);
+        if (!canvas) return;
+        var ctx = canvas.getContext("2d");
+        var rect = canvas.getBoundingClientRect();
+        var w = Math.max(280, Math.round(rect.width || 640));
+        var h = Math.max(180, Math.round(rect.height || 230));
+        canvas.width = w;
+        canvas.height = h;
+
+        var lats = lista.map(function(p) { return Number(p.lat); });
+        var lngs = lista.map(function(p) { return Number(p.lng); });
+        var minLat = Math.min.apply(null, lats), maxLat = Math.max.apply(null, lats);
+        var minLng = Math.min.apply(null, lngs), maxLng = Math.max.apply(null, lngs);
+
+        var centerLat = (minLat + maxLat) / 2;
+        var centerLng = (minLng + maxLng) / 2;
+        var spanLat = Math.max(0.0025, (maxLat - minLat) * 1.45);
+        var spanLng = Math.max(0.0025, (maxLng - minLng) * 1.45);
+
+        // Elegir zoom apropiado según extensión del recorrido
+        var maxSpan = Math.max(spanLat, spanLng);
+        var zoom = 15;
+        if (maxSpan > 0.08) zoom = 12;
+        else if (maxSpan > 0.03) zoom = 13;
+        else if (maxSpan > 0.012) zoom = 14;
+        else if (maxSpan < 0.003) zoom = 16;
+
+        function latLngToWorldPx(lat, lng, z) {
+          var scale = 256 * Math.pow(2, z);
+          var x = ((Number(lng) + 180) / 360) * scale;
+          var rad = (Number(lat) * Math.PI) / 180;
+          var y = ((1 - Math.log(Math.tan(rad) + 1 / Math.cos(rad)) / Math.PI) / 2) * scale;
+          return { x: x, y: y };
+        }
+
+        var cWorld = latLngToWorldPx(centerLat, centerLng, zoom);
+        var scalePx = 256 * Math.pow(2, zoom);
+
+        function projectPt(pt) {
+          var wp = latLngToWorldPx(pt.lat, pt.lng, zoom);
+          return {
+            x: (w / 2) + (wp.x - cWorld.x),
+            y: (h / 2) + (wp.y - cWorld.y)
+          };
+        }
+
+        // Dibujar fondo base y mosaicos de OpenStreetMap / Carto
+        ctx.fillStyle = "#e2e8f0";
+        ctx.fillRect(0, 0, w, h);
+
+        var topLeftWorldX = cWorld.x - w / 2;
+        var topLeftWorldY = cWorld.y - h / 2;
+        var tileStartX = Math.floor(topLeftWorldX / 256);
+        var tileEndX = Math.floor((topLeftWorldX + w) / 256);
+        var tileStartY = Math.floor(topLeftWorldY / 256);
+        var tileEndY = Math.floor((topLeftWorldY + h) / 256);
+        var maxTile = Math.pow(2, zoom);
+
+        for (var tx = tileStartX; tx <= tileEndX; tx++) {
+          for (var ty = tileStartY; ty <= tileEndY; ty++) {
+            if (ty < 0 || ty >= maxTile) continue;
+            var wrappedX = ((tx % maxTile) + maxTile) % maxTile;
+            var dx = Math.round(tx * 256 - topLeftWorldX);
+            var dy = Math.round(ty * 256 - topLeftWorldY);
+
+            (function(px, py, zc, xIdx, yIdx) {
+              var img = new Image();
+              img.crossOrigin = "anonymous";
+              img.onload = function() {
+                try { ctx.drawImage(img, px, py, 256, 256); } catch (e) {}
+                dibujarRecorridoSobreCanvas();
+              };
+              img.onerror = function() {
+                dibujarRecorridoSobreCanvas();
+              };
+              img.src = "https://tile.openstreetmap.org/" + zc + "/" + xIdx + "/" + yIdx + ".png";
+            })(dx, dy, zoom, wrappedX, ty);
+          }
+        }
+
+        function dibujarRecorridoSobreCanvas() {
+          if (!lista.length) return;
+          var ptsCanvas = lista.map(projectPt);
+          if (ptsCanvas.length >= 2) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(ptsCanvas[0].x, ptsCanvas[0].y);
+            for (var i = 1; i < ptsCanvas.length; i++) {
+              ctx.lineTo(ptsCanvas[i].x, ptsCanvas[i].y);
+            }
+            ctx.strokeStyle = "#ffffff";
+            ctx.lineWidth = 7;
+            ctx.lineCap = "round";
+            ctx.lineJoin = "round";
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(ptsCanvas[0].x, ptsCanvas[0].y);
+            for (var j = 1; j < ptsCanvas.length; j++) {
+              ctx.lineTo(ptsCanvas[j].x, ptsCanvas[j].y);
+            }
+            ctx.strokeStyle = "#2563eb";
+            ctx.lineWidth = 4;
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          var ini = ptsCanvas[0];
+          var fin = ptsCanvas[ptsCanvas.length - 1];
+
+          // Marcador de inicio (verde)
+          ctx.beginPath();
+          ctx.arc(ini.x, ini.y, 7, 0, Math.PI * 2);
+          ctx.fillStyle = "#16a34a";
+          ctx.fill();
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = "#ffffff";
+          ctx.stroke();
+
+          // Marcador de retorno / fin (rojo)
+          ctx.beginPath();
+          ctx.arc(fin.x, fin.y, 7, 0, Math.PI * 2);
+          ctx.fillStyle = "#dc2626";
+          ctx.fill();
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = "#ffffff";
+          ctx.stroke();
+        }
+
+        dibujarRecorridoSobreCanvas();
+      }, 30);
 
       return `
         <div class="map-box">
@@ -157,12 +349,9 @@
             <span>🗺 Recorrido de Prueba de Ruta (${lista.length} puntos • ~${distKm} km)</span>
             <a class="btn-link" href="${osmUrl}" target="_blank" rel="noopener noreferrer">Ver Mapa Completo ↗</a>
           </div>
-          <svg id="${esc(idSvg)}" viewBox="0 0 320 190" style="width:100%; max-height:220px; background:#e2e8f0; border-radius:10px; display:block;">
-            <rect x="0" y="0" width="320" height="190" fill="#e2e8f0"/>
-            <polyline fill="none" stroke="#2563eb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" points="${ptsSvg}"/>
-            <circle cx="${x0}" cy="${y0}" r="6" fill="#16a34a" stroke="#ffffff" stroke-width="2"/>
-            <circle cx="${x1}" cy="${y1}" r="6" fill="#dc2626" stroke="#ffffff" stroke-width="2"/>
-          </svg>
+          <div class="map-canvas-wrap">
+            <canvas id="${esc(canvasId)}"></canvas>
+          </div>
         </div>
       `;
     }
@@ -313,21 +502,29 @@
           </table>`
         : `<p class="muted">No hay operaciones ni repuestos registrados en esta orden.</p>`;
 
-      const fotosHtml = fotos.length
-        ? `<div class="photo-grid">${fotos.map(function(f, idx) {
-            var urlMed = f.url_full || f.url_thumb || "";
-            var esVid = /\.(mp4|webm|mov|m4v)(\?|$)/i.test(urlMed) || String(f.descripcion || "").indexOf("[VIDEO") !== -1;
-            var etapaLbl = f.etapa || "REGISTRO";
-            var descLimpia = String(f.descripcion || "").replace(/\[VIDEO(?::[^\]]*)?\]/gi, "").trim();
+      repMediaItems = fotos.map(function(f) {
+        var urlMed = f.url_full || f.url_thumb || "";
+        var esVid = /\.(mp4|webm|mov|m4v)(\?|$)/i.test(urlMed) || String(f.descripcion || "").indexOf("[VIDEO") !== -1;
+        return {
+          url: urlMed,
+          esVideo: esVid,
+          etapa: f.etapa || "REGISTRO",
+          usuario: f.usuario || "",
+          descripcion: String(f.descripcion || "").replace(/\[VIDEO(?::[^\]]*)?\]/gi, "").trim()
+        };
+      });
+
+      const fotosHtml = repMediaItems.length
+        ? `<div class="photo-grid">${repMediaItems.map(function(item, idx) {
             return `
-              <div class="photo-card">
-                ${esVid
-                  ? `<video src="${esc(urlMed)}" controls playsinline preload="metadata"></video>`
-                  : `<img src="${esc(urlMed)}" alt="Evidencia ${idx + 1}" loading="lazy" />`}
+              <div class="photo-card" onclick="abrirRepLightbox(${idx})">
+                ${item.esVideo
+                  ? `<video src="${esc(item.url)}" playsinline preload="metadata"></video>`
+                  : `<img src="${esc(item.url)}" alt="Evidencia ${idx + 1}" loading="lazy" />`}
                 <div class="photo-cap">
-                  <span class="badge ${esVid ? "b-purple" : "b-blue"}">${esc(etapaLbl)}</span>
-                  ${f.usuario ? `<div style="font-size:0.72rem; color:#64748b; margin-top:3px;">Por: ${esc(f.usuario)}</div>` : ""}
-                  ${descLimpia ? `<div style="margin-top:3px; font-weight:600;">${esc(descLimpia)}</div>` : ""}
+                  <span class="badge ${item.esVideo ? "b-purple" : "b-blue"}">${esc(item.etapa)}</span>
+                  ${item.usuario ? `<div style="font-size:0.72rem; color:#64748b; margin-top:3px;">Por: ${esc(item.usuario)}</div>` : ""}
+                  ${item.descripcion ? `<div style="margin-top:3px; font-weight:600;">${esc(item.descripcion)}</div>` : ""}
                 </div>
               </div>
             `;
@@ -347,7 +544,7 @@
                   Retorno: <strong>${esc(pr.hora_retorno ? fmtFechaHora(pr.hora_retorno) : "Pendiente")}</strong> •
                   Distancia: <strong>${Number(pr.distancia_km || 0).toFixed(2)} km</strong>
                 </div>
-                ${renderMapaSVG(pr.puntos || [], "svg-rep-" + (pr.id_prueba || i))}
+                ${renderMapaConMosaicos(pr.puntos || [], "cvs-rep-" + (pr.id_prueba || i))}
               </div>
             `;
           }).join("")
@@ -425,6 +622,14 @@
         </div>
       `;
     }
+
+    document.addEventListener("keydown", function(e) {
+      var lb = document.getElementById("rep-lightbox");
+      if (!lb || lb.classList.contains("hidden")) return;
+      if (e.key === "Escape") cerrarRepLightbox();
+      if (e.key === "ArrowLeft") navegarRepLightbox(-1);
+      if (e.key === "ArrowRight") navegarRepLightbox(1);
+    });
 
     cargarReporte();
   </script>

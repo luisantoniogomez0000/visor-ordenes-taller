@@ -172,10 +172,6 @@
             var cadaMeses = Number(rec.cada_meses || 0);
             var ultKm = Number(rec.ultimo_km || kmActual || 0);
             var proxKm = cadaKm > 0 ? (ultKm + cadaKm) : 0;
-            var uDist = esMillas ? "mi" : "km";
-            var cadaDisp = esMillas ? Math.round(cadaKm / 1.609344) : cadaKm;
-            var proxDisp = esMillas ? Math.round(proxKm / 1.609344) : proxKm;
-            var actDisp = esMillas ? valTablero : kmActual;
             var ultFecha = rec.ultima_fecha || new Date().toISOString();
             var proxFechaStr = "-";
             var estadoCls = "al-dia";
@@ -193,9 +189,8 @@
             }
             if (proxKm > 0 && kmActual > 0) {
               var diffKm = proxKm - kmActual;
-              var diffDisp = esMillas ? Math.round(diffKm / 1.609344) : diffKm;
-              if (diffKm <= 0) { estadoCls = "vencido"; estadoBadge = `<span class="badge b-red">Toca ya (${Math.abs(diffDisp)} ${uDist})</span>`; }
-              else if (diffKm <= 500 && estadoCls !== "vencido") { estadoCls = "proximo"; estadoBadge = `<span class="badge b-amber">Faltan ${diffDisp} ${uDist}</span>`; }
+              if (diffKm <= 0) { estadoCls = "vencido"; estadoBadge = `<span class="badge b-red">Toca ya (${Math.abs(diffKm)} km)</span>`; }
+              else if (diffKm <= 500 && estadoCls !== "vencido") { estadoCls = "proximo"; estadoBadge = `<span class="badge b-amber">Faltan ${diffKm} km</span>`; }
             }
 
             return `
@@ -205,7 +200,7 @@
                   ${estadoBadge}
                 </div>
                 ${rec.detalle ? `<div class="sub">${esc(rec.detalle)}</div>` : ""}
-                ${proxKm > 0 ? `<div style="font-size:0.84rem; font-weight:700;">${esMillas ? "Próxima mill" : "Próximo km"}: <strong>${proxDisp.toLocaleString("es-VE")} ${uDist}</strong> ${cadaKm > 0 ? `(cada ${cadaDisp.toLocaleString("es-VE")} ${uDist})` : ""}</div>` : ""}
+                ${proxKm > 0 ? `<div style="font-size:0.84rem; font-weight:700;">Próximo km: <strong>${proxKm.toLocaleString("es-VE")} km</strong> ${cadaKm > 0 ? `(cada ${cadaKm.toLocaleString("es-VE")} km)` : ""}</div>` : ""}
                 ${cadaMeses > 0 ? `<div style="font-size:0.84rem; font-weight:700;">Próxima fecha: <strong>${esc(proxFechaStr)}</strong> (cada ${cadaMeses} mes(es))</div>` : ""}
               </div>
             `;
@@ -222,7 +217,7 @@
                 </div>
                 <div class="hist-meta">
                   Fecha y hora: <strong>${esc(fmtFechaHora(h.fecha))}</strong>
-                  ${h.km > 0 ? ` • ${esMillas ? "Millaje" : "Kilometraje"}: <strong>${(esMillas ? Math.round(h.km / 1.609344) : h.km).toLocaleString("es-VE")} ${esMillas ? "mi" : "km"}</strong>` : ""}
+                  ${h.km > 0 ? ` • Kilometraje: <strong>${h.km.toLocaleString("es-VE")} km</strong>` : ""}
                 </div>
                 ${h.detalle ? `<div class="hist-detail">${esc(h.detalle)}</div>` : ""}
               </div>
@@ -274,7 +269,7 @@
             <span style="font-size:0.84rem; font-weight:700; color:#334155;">¿Quieres actualizar el kilometraje de tu tablero?</span>
             <div style="display:flex; gap:8px; align-items:center;">
               <input type="number" id="vh-km-cliente-inp" step="1" value="${kmActual > 0 ? kmActual : ''}" placeholder="Ej: 115000" style="width:135px; padding:7px 10px; border:1.5px solid #94a3b8; border-radius:9px; font-size:0.86rem; font-weight:700;" />
-              <button type="button" id="vh-btn-upd-km" class="btn-print" style="background:#2563eb;" onclick="guardarKmClienteDesdeVisor(${JSON.stringify(tid)}, ${JSON.stringify(vehIdTxt)}, ${JSON.stringify(placaTxt)})">Actualizar KM</button>
+              <button type="button" id="vh-btn-upd-km" class="btn-print" style="background:#2563eb;" data-tid="${esc(tid)}" data-vid="${esc(vehIdTxt)}" data-placa="${esc(placaTxt)}" onclick="guardarKmClienteDesdeBoton(this)">Actualizar KM</button>
             </div>
           </div>
         </div>
@@ -372,6 +367,13 @@
       var colorVeh = (vehRow && vehRow.color) || (ots[0] && ots[0].color) || "-";
       var clienteVeh = (vehRow && vehRow.cliente_nombre) || (ots[0] && ots[0].cliente_nombre) || "-";
       var kmActual = Number((vehRow && (vehRow.km_actual || vehRow.kilometraje)) || (ots[0] && ots[0].kilometraje) || 0);
+      var esMillas = !!(
+        (vehRow && String(vehRow.unidad_km || "").toUpperCase() === "MI") ||
+        (vehRow && (String(vehRow.millas_actual || "").trim() || String(vehRow.millas_inicial || "").trim()))
+      );
+      var valTablero = esMillas
+        ? (Number((vehRow && vehRow.millas_actual) || (kmActual > 0 ? Math.round(kmActual / 1.609344) : 0)) || 0)
+        : kmActual;
       (crmData.registros || []).forEach(function(r) {
         var matchPlaca = placaTxt && String(r.placa || "").trim().toUpperCase() === placaTxt;
         var matchVeh = vehIdTxt && String(r.id_vehiculo || "").trim() === vehIdTxt;
@@ -470,6 +472,16 @@
       };
       window._vhEstadoActual = estadoActual;
       appEl.innerHTML = construirHtmlVista(estadoActual);
+    }
+
+
+    function guardarKmClienteDesdeBoton(btnEl) {
+      if (!btnEl) return;
+      guardarKmClienteDesdeVisor(
+        btnEl.getAttribute("data-tid") || "",
+        btnEl.getAttribute("data-vid") || "",
+        btnEl.getAttribute("data-placa") || ""
+      );
     }
 
     async function guardarKmClienteDesdeVisor(tid, vid, placa) {

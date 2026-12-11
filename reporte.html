@@ -158,7 +158,7 @@
 
   async function iniciarReporte() {
     var params = new URLSearchParams(window.location.search || "");
-    var idClean = String(params.get("ot") || params.get("id_ot") || "").trim().toUpperCase();
+    var idClean = String(params.get("ot") || params.get("portal_ot") || params.get("id_ot") || params.get("orden") || "").trim().toUpperCase();
     var tid = String(params.get("taller_id") || "TALLER_DEFAULT").trim();
     var appEl = document.getElementById("reporte-app");
 

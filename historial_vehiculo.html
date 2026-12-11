@@ -226,7 +226,7 @@
 
       var histHtml = historialCombinado.length
         ? historialCombinado.map(function(h, idxH) {
-            var numOrd = idxH + 1;
+            var numOrd = historialCombinado.length - idxH;
             var kmDispH = Number(h.km || 0) > 0
               ? (esMiFlag ? Math.round(Number(h.km) / KM_POR_MILLA) : Number(h.km))
               : 0;
@@ -281,7 +281,7 @@
             <div class="specs">
               <span><strong>Placa:</strong> ${esc(placaTxt)}</span>
               <span><strong>Cliente:</strong> ${esc(clienteVeh)}</span>
-              <span id="vh-ultimo-km-txt">${valDispAct > 0 ? `<strong>Último ${uDist}:</strong> ${valDispAct.toLocaleString("es-VE")} ${uDist}` : ""}</span>
+              <span id="vh-ultimo-km-txt">${valDispAct > 0 ? `<strong>Último ${uDist}:</strong> ${valDispAct.toLocaleString("es-VE")} ${uDist}${state.actualizadoPorCliente ? `<span style="font-size:0.78em; font-weight:700; color:#1d4ed8;"> (actualizado por el cliente)</span>` : ""}` : ""}</span>
             </div>
           </div>
 
@@ -489,7 +489,18 @@
         return u && !/\.(mp4|webm|mov|m4v)(\?|$)/i.test(u);
       });
 
+      var actualizadoPorCliente = (crmData.registros || []).some(function(r) {
+        if (!r) return false;
+        var matchVeh = (vehIdTxt && String(r.id_vehiculo || "").trim() === vehIdTxt)
+          || (placaTxt && String(r.placa || "").trim().toUpperCase() === placaTxt);
+        if (!matchVeh) return false;
+        var orig = String(r.origen || "").trim().toLowerCase();
+        var srv = String(r.servicio || r.titulo || "").trim().toLowerCase();
+        return orig.indexOf("cliente") !== -1 || srv.indexOf("reporte de kilometraje del cliente") !== -1 || srv.indexOf("reporte de millaje del cliente") !== -1;
+      });
+
       var estadoActual = {
+        actualizadoPorCliente: actualizadoPorCliente,
         tallerCfg: tallerCfg,
         placaTxt: placaTxt,
         vehIdTxt: vehIdTxt,
@@ -555,7 +566,7 @@
         }].concat(st.historialCombinado || []);
 
         var kmSpan = document.getElementById("vh-ultimo-km-txt");
-        if (kmSpan) kmSpan.innerHTML = `<strong>Último ${uDist}:</strong> ${valIngresado.toLocaleString("es-VE")} ${uDist}`;
+        if (kmSpan) kmSpan.innerHTML = `<strong>Último ${uDist}:</strong> ${valIngresado.toLocaleString("es-VE")} ${uDist}<span style="font-size:0.78em; font-weight:700; color:#1d4ed8;"> (actualizado por el cliente)</span>`;
         var histTitle = document.getElementById("vh-hist-title");
         if (histTitle) histTitle.textContent = `🛠 Historial de Mantenimiento del Vehículo (${st.historialCombinado.length})`;
         var histWrap = document.getElementById("vh-hist-wrap");
@@ -566,7 +577,7 @@
               : 0;
             return `
               <div class="hist-item">
-                <span class="hist-num">${idxH + 1}</span>
+                <span class="hist-num">${st.historialCombinado.length - idxH}</span>
                 <div class="hist-body">
                   <div class="hist-top">
                     <span class="hist-title">✓ ${esc(h.servicio)}</span>

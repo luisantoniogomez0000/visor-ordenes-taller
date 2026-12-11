@@ -226,7 +226,7 @@
 
       var histHtml = historialCombinado.length
         ? historialCombinado.map(function(h, idxH) {
-            var numOrd = historialCombinado.length - idxH;
+            var numOrd = idxH + 1;
             var kmDispH = Number(h.km || 0) > 0
               ? (esMiFlag ? Math.round(Number(h.km) / KM_POR_MILLA) : Number(h.km))
               : 0;
@@ -448,7 +448,7 @@
         }
       });
 
-      historialCombinado.sort(function(a, b) { return String(b.fecha || "").localeCompare(String(a.fecha || "")); });
+      historialCombinado.sort(function(a, b) { return String(a.fecha || "").localeCompare(String(b.fecha || "")); });
 
       var recsVeh = (crmData.recurrencias || []).filter(function(rec) {
         return (vehIdTxt && String(rec.id_vehiculo) === vehIdTxt)
@@ -556,14 +556,14 @@
       if (st && typeof st.kmActual !== "undefined") {
         st.kmActual = nuevoKm;
         if (esMiFlag) st.millasActual = valIngresado;
-        st.historialCombinado = [{
+        st.historialCombinado = (st.historialCombinado || []).concat([{
           fecha: new Date().toISOString(),
           servicio: `Reporte de ${esMiFlag ? "Millaje" : "Kilometraje"} del Cliente`,
           detalle: `Actualizado por el cliente desde el enlace del vehículo: ${valIngresado.toLocaleString("es-VE")} ${uDist}`,
           km: nuevoKm,
           origen: "Cliente (QR)",
           id_ot: ""
-        }].concat(st.historialCombinado || []);
+        }]);
 
         var kmSpan = document.getElementById("vh-ultimo-km-txt");
         if (kmSpan) kmSpan.innerHTML = `<strong>Último ${uDist}:</strong> ${valIngresado.toLocaleString("es-VE")} ${uDist}<span style="font-size:0.78em; font-weight:700; color:#1d4ed8;"> (actualizado por el cliente)</span>`;
@@ -577,7 +577,7 @@
               : 0;
             return `
               <div class="hist-item">
-                <span class="hist-num">${st.historialCombinado.length - idxH}</span>
+                <span class="hist-num">${idxH + 1}</span>
                 <div class="hist-body">
                   <div class="hist-top">
                     <span class="hist-title">✓ ${esc(h.servicio)}</span>

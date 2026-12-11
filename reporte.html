@@ -24,11 +24,16 @@
   .b-ok{background:#dcfce7;color:#15803d}
   .b-no{background:#e2e8f0;color:#475569}
   .b-amber{background:#fef3c7;color:#b45309}
+  .b-red{background:#fee2e2;color:#b91c1c}
+  .b-purple{background:#ede9fe;color:#6d28d9}
   .photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:10px}
   .photo-card{border:1.5px solid #cbd5e1;border-radius:12px;overflow:hidden;background:#f8fafc;cursor:pointer}
   .photo-card img{width:100%;height:135px;object-fit:cover;display:block}
   .photo-cap{padding:6px 8px}
   .photo-desc{font-size:.76rem;color:#334155;margin-top:4px;font-weight:600}
+  .video-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:8px}
+  .video-card{border:1.5px solid #c4b5fd;border-radius:12px;overflow:hidden;background:#f8fafc}
+  .video-card video{width:100%;height:175px;object-fit:cover;display:block;background:#0f172a}
   table{width:100%;border-collapse:collapse;font-size:.88rem}
   th,td{padding:8px 6px;border-bottom:1px solid #e2e8f0;text-align:left}
   th{font-size:.74rem;text-transform:uppercase;color:#64748b}
@@ -39,7 +44,18 @@
   .chk-item.no{background:#f8fafc;opacity:.85}
   .chk-top{display:flex;justify-content:space-between;align-items:center;gap:6px;font-weight:700}
   .chk-note{font-size:.76rem;color:#475569;margin-top:3px}
-  .marca-row{padding:6px 8px;border:1px solid #e2e8f0;border-radius:8px;margin-top:6px;font-size:.84rem;background:#fff}
+  .car-wrap{display:grid;grid-template-columns:minmax(190px,240px) 1fr;gap:14px;align-items:start;margin-top:8px}
+  @media(max-width:640px){.car-wrap{grid-template-columns:1fr}}
+  .car-stage{position:relative;width:100%;max-width:230px;margin:0 auto;border:1.5px solid #cbd5e1;border-radius:14px;padding:8px;background:#f8fafc}
+  .car-svg-box{position:relative;width:100%;aspect-ratio:3/5}
+  .car-svg-box svg{width:100%;height:100%;display:block}
+  .car-pin{position:absolute;transform:translate(-50%,-50%);width:22px;height:22px;border-radius:999px;color:#fff;font-size:.7rem;font-weight:900;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 2px 8px rgba(15,23,42,.35)}
+  .car-pin.abolladura{background:#d97706}
+  .car-pin.rayadura{background:#dc2626}
+  .car-pin.defecto{background:#7c3aed}
+  .marca-row{padding:8px 10px;border:1px solid #e2e8f0;border-radius:10px;margin-bottom:7px;font-size:.84rem;background:#f8fafc}
+  .firma-box{border:1.5px solid #cbd5e1;border-radius:12px;padding:12px;background:#f8fafc;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .firma-box img{max-height:110px;max-width:260px;object-fit:contain;background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:6px}
   .muted{font-size:.85rem;color:#64748b}
   .lb{position:fixed;inset:0;background:rgba(15,23,42,.94);display:none;flex-direction:column;z-index:99;color:#fff}
   .lb.open{display:flex}
@@ -90,9 +106,9 @@
     "Documentos del vehículo", "Llave de encendido / control", "Triángulo / extintor / herramientas"
   ];
   const TIPOS_CARROCERIA = {
-    abolladura: { label: "Abolladura" },
-    rayadura: { label: "Rayadura" },
-    defecto: { label: "Defecto" }
+    abolladura: { label: "Abolladura", badge: "b-amber" },
+    rayadura: { label: "Rayadura", badge: "b-red" },
+    defecto: { label: "Defecto", badge: "b-purple" }
   };
 
   var _repFotos = [];
@@ -122,13 +138,25 @@
         marcas: Array.isArray(raw.marcas) ? raw.marcas : []
       };
     }
-    var s = String(raw).trim();
-    if (s.startsWith("{")) {
+    var txt = String(raw);
+    var sep = "||JSON_INSPECCION||";
+    var idx = txt.indexOf(sep);
+    if (idx !== -1) {
       try {
-        var p = JSON.parse(s);
+        var p = JSON.parse(txt.slice(idx + sep.length).trim());
         return {
           checklist: Array.isArray(p.checklist) ? p.checklist : [],
           marcas: Array.isArray(p.marcas) ? p.marcas : []
+        };
+      } catch (e) {}
+    }
+    var s = txt.trim();
+    if (s.startsWith("{")) {
+      try {
+        var p2 = JSON.parse(s);
+        return {
+          checklist: Array.isArray(p2.checklist) ? p2.checklist : [],
+          marcas: Array.isArray(p2.marcas) ? p2.marcas : []
         };
       } catch (e) {}
     }
@@ -137,6 +165,31 @@
       checklist: parts.map(function(n) { return { nombre: n, nota: "" }; }),
       marcas: []
     };
+  }
+
+  function esVideoItemR(f) {
+    if (!f) return false;
+    var u = String(f.url_full || f.url_thumb || "").trim();
+    var d = String(f.descripcion || "").trim();
+    if (/\[VIDEO(?::[^\]]*)?\]/i.test(d)) return true;
+    return /\.(mp4|webm|mov|m4v|3gp|ogg)(\?|$)/i.test(u);
+  }
+
+  function siluetaCarroceriaSvgR() {
+    return `<svg viewBox="0 0 300 500" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="64" y="24" width="172" height="452" rx="54" fill="#ffffff" stroke="#1e293b" stroke-width="5"/>
+      <path d="M84 118 Q150 96 216 118 L206 168 Q150 156 94 168 Z" fill="#e2e8f0" stroke="#334155" stroke-width="3"/>
+      <rect x="92" y="168" width="116" height="156" rx="18" fill="#f1f5f9" stroke="#334155" stroke-width="3"/>
+      <path d="M94 324 Q150 338 206 324 L216 386 Q150 404 84 386 Z" fill="#e2e8f0" stroke="#334155" stroke-width="3"/>
+      <rect x="44" y="152" width="20" height="36" rx="8" fill="#cbd5e1" stroke="#1e293b" stroke-width="3"/>
+      <rect x="236" y="152" width="20" height="36" rx="8" fill="#cbd5e1" stroke="#1e293b" stroke-width="3"/>
+      <rect x="42" y="88" width="22" height="58" rx="7" fill="#1e293b"/>
+      <rect x="236" y="88" width="22" height="58" rx="7" fill="#1e293b"/>
+      <rect x="42" y="348" width="22" height="58" rx="7" fill="#1e293b"/>
+      <rect x="236" y="348" width="22" height="58" rx="7" fill="#1e293b"/>
+      <text x="150" y="64" text-anchor="middle" fill="#64748b" font-size="14" font-weight="800">FRENTE</text>
+      <text x="150" y="454" text-anchor="middle" fill="#64748b" font-size="14" font-weight="800">TRASERA</text>
+    </svg>`;
   }
 
   function abrirRepLb(idx) {
@@ -249,16 +302,42 @@
       </div>`;
     }).join("");
 
-    var marcasHtml = insp.marcas.length
-      ? insp.marcas.map(function(m, idx) {
-          var info = TIPOS_CARROCERIA[m.tipo] || TIPOS_CARROCERIA.defecto;
-          return `<div class="marca-row"><strong>#${m.numero || (idx + 1)} (${escR(info.label)}):</strong> ${escR(m.descripcion || "Sin descripción adicional")}</div>`;
-        }).join("")
-      : `<p class="muted">Sin marcas de carrocería registradas al ingreso.</p>`;
+    var marcasList = Array.isArray(insp.marcas) ? insp.marcas : [];
+    var pinesHtml = marcasList.map(function(m, idx) {
+      var tipoKey = TIPOS_CARROCERIA[m.tipo] ? m.tipo : "defecto";
+      var xp = Number(m.x_pct ?? m.x ?? 50);
+      var yp = Number(m.y_pct ?? m.y ?? 50);
+      return `<span class="car-pin ${escR(tipoKey)}" style="left:${xp}%;top:${yp}%;">${escR(m.numero || (idx + 1))}</span>`;
+    }).join("");
 
-    _repFotos = fsAll.filter(function(f) {
+    var marcasDetalleHtml = marcasList.length
+      ? marcasList.map(function(m, idx) {
+          var tipoKey = TIPOS_CARROCERIA[m.tipo] ? m.tipo : "defecto";
+          var info = TIPOS_CARROCERIA[tipoKey];
+          return `<div class="marca-row">
+            <span class="badge ${info.badge}">#${escR(m.numero || (idx + 1))} • ${escR(info.label)}</span>
+            <div style="margin-top:4px;font-weight:600;color:#0f172a;">${escR(m.descripcion || "Sin descripción adicional")}</div>
+          </div>`;
+        }).join("")
+      : `<p class="muted">Sin abolladuras, rayaduras ni defectos registrados en carrocería.</p>`;
+
+    var firmaReg = fsAll.find(function(f) { return String(f.etapa || "").toUpperCase() === "FIRMA"; });
+    var firmaUrl = String(
+      ot.firma_cliente_url
+      || (snap && snap.firma_cliente_url)
+      || (firmaReg && (firmaReg.url_full || firmaReg.url_thumb))
+      || ""
+    ).trim();
+
+    var mediaSinFirma = fsAll.filter(function(f) {
+      return String(f.etapa || "").toUpperCase() !== "FIRMA";
+    });
+
+    var videosList = mediaSinFirma.filter(function(f) { return esVideoItemR(f); });
+
+    _repFotos = mediaSinFirma.filter(function(f) {
       var u = f.url_full || f.url_thumb || "";
-      return u && !/\.(mp4|webm|mov|m4v)(\?|$)/i.test(u);
+      return u && !esVideoItemR(f);
     }).map(function(f) {
       return {
         url: f.url_full || f.url_thumb || "",
@@ -278,6 +357,20 @@
           </div>`;
         }).join("")}</div>`
       : `<p class="muted">No hay fotos registradas en esta orden.</p>`;
+
+    var videosHtml = videosList.length
+      ? `<div class="video-grid">${videosList.map(function(v, idx) {
+          var vUrl = v.url_full || v.url_thumb || "";
+          var vDesc = String(v.descripcion || "").replace(/\[VIDEO(?::[^\]]*)?\]/gi, "").trim();
+          return `<div class="video-card">
+            <video src="${escR(vUrl)}" controls playsinline preload="metadata"></video>
+            <div class="photo-cap">
+              <span class="badge b-purple">VIDEO #${idx + 1} • ${escR(v.etapa || "REGISTRO")}</span>
+              ${vDesc ? `<div class="photo-desc">${escR(vDesc)}</div>` : ""}
+            </div>
+          </div>`;
+        }).join("")}</div>`
+      : `<p class="muted">No hay videos registrados en esta orden.</p>`;
 
     var tareasHtml = ts.length
       ? `<table>
@@ -340,15 +433,47 @@
       <div class="card">
         <h2>Inventario y Estado de Recepción</h2>
         <div class="chk-grid">${checklistRows}</div>
-        <div style="margin-top:12px;">
-          <strong style="font-size:.88rem;">Marcas de Carrocería:</strong>
-          ${marcasHtml}
+      </div>
+
+      <div class="card">
+        <h2>Carrocería (Abolladuras, Rayaduras y Defectos)</h2>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+          <span class="badge b-amber">Abolladura</span>
+          <span class="badge b-red">Rayadura</span>
+          <span class="badge b-purple">Defecto</span>
+        </div>
+        <div class="car-wrap">
+          <div class="car-stage">
+            <div class="car-svg-box">
+              ${siluetaCarroceriaSvgR()}
+              ${pinesHtml}
+            </div>
+          </div>
+          <div>${marcasDetalleHtml}</div>
         </div>
       </div>
 
       <div class="card">
         <h2>Evidencia Fotográfica (${_repFotos.length})</h2>
         ${fotosHtml}
+      </div>
+
+      <div class="card">
+        <h2>Evidencia de Video (${videosList.length})</h2>
+        ${videosHtml}
+      </div>
+
+      <div class="card">
+        <h2>Firma Digital del Cliente</h2>
+        <div class="firma-box">
+          ${firmaUrl
+            ? `<img src="${escR(firmaUrl)}" alt="Firma digital del cliente" />
+               <div>
+                 <div style="font-weight:800;font-size:.92rem;color:#0f172a;">Firmado por: ${escR(ot.cliente_nombre || "Cliente")}</div>
+                 <div class="sub">Orden ${escR(idClean)} • ${escR(fmtFechaR(ot.fecha_ingreso))}</div>
+               </div>`
+            : `<p class="muted">No se registró firma digital del cliente en esta orden.</p>`}
+        </div>
       </div>
     `;
   }

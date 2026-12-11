@@ -168,9 +168,9 @@
       var colorVeh = state.colorVeh || "-";
       var clienteVeh = state.clienteVeh || "-";
       var kmActual = Number(state.kmActual || 0) || 0;
-      var esMillas = !!state.esMillas;
-      var uDist = esMillas ? "mi" : "km";
-      var valDispAct = esMillas
+      var esMiFlag = !!(state.esMiFlag);
+      var uDist = esMiFlag ? "mi" : "km";
+      var valDispAct = esMiFlag
         ? (Number(state.millasActual || 0) || (kmActual > 0 ? Math.round(kmActual / KM_POR_MILLA) : 0))
         : kmActual;
       var recsVeh = Array.isArray(state.recsVeh) ? state.recsVeh : [];
@@ -186,8 +186,8 @@
             var cadaMeses = Number(rec.cada_meses || 0);
             var ultKm = Number(rec.ultimo_km || kmActual || 0);
             var proxKm = cadaKm > 0 ? (ultKm + cadaKm) : 0;
-            var cadaDisp = esMillas ? Math.round(cadaKm / KM_POR_MILLA) : cadaKm;
-            var proxDisp = esMillas ? Math.round(proxKm / KM_POR_MILLA) : proxKm;
+            var cadaDisp = esMiFlag ? Math.round(cadaKm / KM_POR_MILLA) : cadaKm;
+            var proxDisp = esMiFlag ? Math.round(proxKm / KM_POR_MILLA) : proxKm;
             var ultFecha = rec.ultima_fecha || new Date().toISOString();
             var proxFechaStr = "-";
             var estadoCls = "al-dia";
@@ -205,7 +205,7 @@
             }
             if (proxKm > 0 && kmActual > 0) {
               var diffKm = proxKm - kmActual;
-              var diffDisp = esMillas ? Math.round(diffKm / KM_POR_MILLA) : diffKm;
+              var diffDisp = esMiFlag ? Math.round(diffKm / KM_POR_MILLA) : diffKm;
               if (diffKm <= 0) { estadoCls = "vencido"; estadoBadge = `<span class="badge b-red">Toca ya (${Math.abs(diffDisp)} ${uDist})</span>`; }
               else if (diffKm <= 500 && estadoCls !== "vencido") { estadoCls = "proximo"; estadoBadge = `<span class="badge b-amber">Faltan ${diffDisp} ${uDist}</span>`; }
             }
@@ -217,7 +217,7 @@
                   ${estadoBadge}
                 </div>
                 ${rec.detalle ? `<div class="sub">${esc(rec.detalle)}</div>` : ""}
-                ${proxKm > 0 ? `<div style="font-size:0.84rem; font-weight:700;">${esMillas ? "Próxima milla" : "Próximo km"}: <strong>${proxDisp.toLocaleString("es-VE")} ${uDist}</strong> ${cadaKm > 0 ? `(cada ${cadaDisp.toLocaleString("es-VE")} ${uDist})` : ""}</div>` : ""}
+                ${proxKm > 0 ? `<div style="font-size:0.84rem; font-weight:700;">${esMiFlag ? "Próxima milla" : "Próximo km"}: <strong>${proxDisp.toLocaleString("es-VE")} ${uDist}</strong> ${cadaKm > 0 ? `(cada ${cadaDisp.toLocaleString("es-VE")} ${uDist})` : ""}</div>` : ""}
                 ${cadaMeses > 0 ? `<div style="font-size:0.84rem; font-weight:700;">Próxima fecha: <strong>${esc(proxFechaStr)}</strong> (cada ${cadaMeses} mes(es))</div>` : ""}
               </div>
             `;
@@ -228,7 +228,7 @@
         ? historialCombinado.map(function(h, idxH) {
             var numOrd = idxH + 1;
             var kmDispH = Number(h.km || 0) > 0
-              ? (esMillas ? Math.round(Number(h.km) / KM_POR_MILLA) : Number(h.km))
+              ? (esMiFlag ? Math.round(Number(h.km) / KM_POR_MILLA) : Number(h.km))
               : 0;
             return `
               <div class="hist-item">
@@ -240,7 +240,7 @@
                   </div>
                   <div class="hist-meta">
                     Fecha y hora: <strong>${esc(fmtFechaHora(h.fecha))}</strong>
-                    ${kmDispH > 0 ? ` • ${esMillas ? "Millaje" : "Kilometraje"}: <strong>${kmDispH.toLocaleString("es-VE")} ${uDist}</strong>` : ""}
+                    ${kmDispH > 0 ? ` • ${esMiFlag ? "Millaje" : "Kilometraje"}: <strong>${kmDispH.toLocaleString("es-VE")} ${uDist}</strong>` : ""}
                   </div>
                   ${h.detalle ? `<div class="hist-detail"><strong>Detalle:</strong> ${esc(h.detalle)}</div>` : ""}
                 </div>
@@ -299,9 +299,9 @@
           <h2>📅 Servicios Recurrentes y Próximo Servicio</h2>
           <div id="vh-proximos-wrap">${proximosHtml}</div>
           <div style="margin-top:14px; padding-top:12px; border-top:1px solid #e2e8f0; display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between;" class="no-print">
-            <span style="font-size:0.84rem; font-weight:700; color:#334155;">¿Quieres actualizar el ${esMillas ? "millaje" : "kilometraje"} de tu tablero?</span>
+            <span style="font-size:0.84rem; font-weight:700; color:#334155;">¿Quieres actualizar el ${esMiFlag ? "millaje" : "kilometraje"} de tu tablero?</span>
             <div style="display:flex; gap:8px; align-items:center;">
-              <input type="number" id="vh-km-cliente-inp" step="1" value="${valDispAct > 0 ? valDispAct : ''}" placeholder="${esMillas ? "Ej: 71500" : "Ej: 115000"}" style="width:135px; padding:7px 10px; border:1.5px solid #94a3b8; border-radius:9px; font-size:0.86rem; font-weight:700;" />
+              <input type="number" id="vh-km-cliente-inp" step="1" value="${valDispAct > 0 ? valDispAct : ''}" placeholder="${esMiFlag ? "Ej: 71500" : "Ej: 115000"}" style="width:135px; padding:7px 10px; border:1.5px solid #94a3b8; border-radius:9px; font-size:0.86rem; font-weight:700;" />
               <button type="button" id="vh-btn-upd-km" class="btn-print" style="background:#2563eb;" data-tid="${esc(tid)}" data-vid="${esc(vehIdTxt)}" data-placa="${esc(placaTxt)}" onclick="guardarKmClienteDesdeBoton(this)">Actualizar ${uDist.toUpperCase()}</button>
             </div>
           </div>
@@ -399,10 +399,10 @@
       var tituloVeh = [(vehRow && vehRow.marca) || "", (vehRow && vehRow.modelo) || "", (vehRow && vehRow.anio) || ""].filter(Boolean).join(" ").trim() || placaTxt;
       var colorVeh = (vehRow && vehRow.color) || (ots[0] && ots[0].color) || "-";
       var clienteVeh = (vehRow && vehRow.cliente_nombre) || (ots[0] && ots[0].cliente_nombre) || "-";
-      var esMillas = !!(vehRow && (String(vehRow.unidad_km || "").toUpperCase() === "MI" || String(vehRow.millas_actual || "").trim()));
+      var esMiFlag = !!(vehRow && (String(vehRow.unidad_km || "").toUpperCase() === "MI" || String(vehRow.millas_actual || "").trim()));
       var millasActual = Number((vehRow && vehRow.millas_actual) || 0) || 0;
       var kmActual = Number((vehRow && (vehRow.km_actual || vehRow.kilometraje)) || (ots[0] && ots[0].kilometraje) || 0) || 0;
-      if (esMillas && millasActual > 0) {
+      if (esMiFlag && millasActual > 0) {
         var kmEq = Math.round(millasActual * KM_POR_MILLA);
         if (kmEq > kmActual) kmActual = kmEq;
       }
@@ -498,7 +498,7 @@
         colorVeh: colorVeh,
         clienteVeh: clienteVeh,
         kmActual: kmActual,
-        esMillas: esMillas,
+        esMiFlag: esMiFlag,
         millasActual: millasActual,
         recsVeh: recsVeh,
         historialCombinado: historialCombinado,
@@ -522,16 +522,16 @@
       var inp = document.getElementById("vh-km-cliente-inp");
       var valIngresado = Number(inp && inp.value ? inp.value : 0) || 0;
       var st = window._vhEstadoActual || {};
-      var esMillas = !!st.esMillas;
-      var uDist = esMillas ? "mi" : "km";
-      var nuevoKm = esMillas ? Math.round(valIngresado * KM_POR_MILLA) : Math.round(valIngresado);
+      var esMiFlag = !!(st.esMiFlag);
+      var uDist = esMiFlag ? "mi" : "km";
+      var nuevoKm = esMiFlag ? Math.round(valIngresado * KM_POR_MILLA) : Math.round(valIngresado);
       var kmRegistrado = Number(st.kmActual || 0) || 0;
-      var valRegDisp = esMillas
+      var valRegDisp = esMiFlag
         ? (Number(st.millasActual || 0) || (kmRegistrado > 0 ? Math.round(kmRegistrado / KM_POR_MILLA) : 0))
         : kmRegistrado;
 
       if (!(valIngresado > 0) || !(nuevoKm > 0)) {
-        mostrarPopupKm("Advertencia", `Ingresa un ${esMillas ? "millaje" : "kilometraje"} válido mayor a 0.`, true);
+        mostrarPopupKm("Advertencia", `Ingresa un ${esMiFlag ? "millaje" : "kilometraje"} válido mayor a 0.`, true);
         return;
       }
       if (kmRegistrado > 0 && nuevoKm < kmRegistrado) {
@@ -544,10 +544,10 @@
 
       if (st && typeof st.kmActual !== "undefined") {
         st.kmActual = nuevoKm;
-        if (esMillas) st.millasActual = valIngresado;
+        if (esMiFlag) st.millasActual = valIngresado;
         st.historialCombinado = [{
           fecha: new Date().toISOString(),
-          servicio: `Reporte de ${esMillas ? "Millaje" : "Kilometraje"} del Cliente`,
+          servicio: `Reporte de ${esMiFlag ? "Millaje" : "Kilometraje"} del Cliente`,
           detalle: `Actualizado por el cliente desde el enlace del vehículo: ${valIngresado.toLocaleString("es-VE")} ${uDist}`,
           km: nuevoKm,
           origen: "Cliente (QR)",
@@ -562,7 +562,7 @@
         if (histWrap) {
           histWrap.innerHTML = st.historialCombinado.map(function(h, idxH) {
             var kmDispH = Number(h.km || 0) > 0
-              ? (esMillas ? Math.round(Number(h.km) / KM_POR_MILLA) : Number(h.km))
+              ? (esMiFlag ? Math.round(Number(h.km) / KM_POR_MILLA) : Number(h.km))
               : 0;
             return `
               <div class="hist-item">
@@ -574,7 +574,7 @@
                   </div>
                   <div class="hist-meta">
                     Fecha y hora: <strong>${esc(fmtFechaHora(h.fecha))}</strong>
-                    ${kmDispH > 0 ? ` • ${esMillas ? "Millaje" : "Kilometraje"}: <strong>${kmDispH.toLocaleString("es-VE")} ${uDist}</strong>` : ""}
+                    ${kmDispH > 0 ? ` • ${esMiFlag ? "Millaje" : "Kilometraje"}: <strong>${kmDispH.toLocaleString("es-VE")} ${uDist}</strong>` : ""}
                   </div>
                   ${h.detalle ? `<div class="hist-detail"><strong>Detalle:</strong> ${esc(h.detalle)}</div>` : ""}
                 </div>
@@ -600,7 +600,7 @@
         }
         if (filtroUrl) {
           var patchObj = { km_actual: nuevoKm, kilometraje: nuevoKm, fecha_actualizacion: new Date().toISOString() };
-          if (esMillas) {
+          if (esMiFlag) {
             patchObj.millas_actual = String(valIngresado);
             patchObj.unidad_km = "MI";
           }
@@ -624,7 +624,7 @@
             placa: String(placa || "").toUpperCase(),
             fecha: new Date().toISOString(),
             kilometraje: nuevoKm,
-            servicio: `Reporte de ${esMillas ? "Millaje" : "Kilometraje"} del Cliente`,
+            servicio: `Reporte de ${esMiFlag ? "Millaje" : "Kilometraje"} del Cliente`,
             detalle: `Actualizado por el cliente desde el enlace del vehículo: ${valIngresado.toLocaleString("es-VE")} ${uDist}`,
             origen: "Cliente (QR)"
           });
